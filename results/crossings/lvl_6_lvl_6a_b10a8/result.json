@@ -1,0 +1,91 @@
+{
+ "total": 278,
+ "results": [
+  {
+   "exit_a": 116,
+   "answer": "no",
+   "secs": 978
+  },
+  {
+   "exit_a": 117,
+   "answer": "no",
+   "secs": 1737
+  },
+  {
+   "exit_a": 115,
+   "answer": "no",
+   "secs": 241
+  },
+  {
+   "exit_a": 118,
+   "answer": "no",
+   "secs": 1180
+  },
+  {
+   "exit_a": 119,
+   "answer": "no",
+   "secs": 548
+  },
+  {
+   "exit_a": 114,
+   "answer": "no",
+   "secs": 518
+  },
+  {
+   "exit_a": 120,
+   "answer": "no",
+   "secs": 419
+  },
+  {
+   "exit_a": 113,
+   "answer": "no",
+   "secs": 278
+  },
+  {
+   "exit_a": 112,
+   "answer": "no",
+   "secs": 155
+  },
+  {
+   "exit_a": 122,
+   "answer": "no",
+   "secs": 309
+  },
+  {
+   "exit_a": 121,
+   "answer": "no",
+   "secs": 600
+  },
+  {
+   "exit_a": 111,
+   "answer": "no",
+   "secs": 171
+  },
+  {
+   "exit_a": 110,
+   "answer": "no",
+   "secs": 88
+  },
+  {
+   "exit_a": 124,
+   "answer": "no",
+   "secs": 24
+  },
+  {
+   "exit_a": 109,
+   "answer": "no",
+   "secs": 95
+  },
+  {
+   "exit_a": 108,
+   "answer": "no",
+   "secs": 74
+  },
+  {
+   "exit_a": 123,
+   "answer": "no",
+   "secs": 356
+  }
+ ],
+ "proven": true
+}

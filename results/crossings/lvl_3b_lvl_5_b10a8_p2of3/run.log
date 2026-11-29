@@ -1,0 +1,35 @@
+known route: leaves 1a_lvl_3b on frame 98, 1a_lvl_5 on frame 237 (139 frames there); transition up, entry checked (C = Python)
+free: frames 89..98 of 1a_lvl_3b and the first frames of 1a_lvl_5; target: the known state after 8 frames in 1a_lvl_5, 1 frame(s) sooner (17 free frames in all)
+  (not asking about leaving 1a_lvl_3b before frame 94: --exit-from says it cannot be done)
+  (not asking about leaving 1a_lvl_3b after frame 99: another job answers those)
+  6 CBMC queries (one per frame she could leave 1a_lvl_3b on), 1 at a time
+  leave 1a_lvl_3b on frame 98, reach the target within 7 frames of 1a_lvl_5: no (3302s)
+  leave 1a_lvl_3b on frame 97, reach the target within 8 frames of 1a_lvl_5: no (548s)
+  leave 1a_lvl_3b on frame 99, reach the target within 6 frames of 1a_lvl_5: no (813s)
+  leave 1a_lvl_3b on frame 96, reach the target within 9 frames of 1a_lvl_5: no (885s)
+  leave 1a_lvl_3b on frame 95, reach the target within 10 frames of 1a_lvl_5: no (9997s)
+  leave 1a_lvl_3b on frame 94, reach the target within 11 frames of 1a_lvl_5: no (193s)
+proven: no route through frames 89.. of 1a_lvl_3b and the first 8 frames of 1a_lvl_5 saves 1 frame(s) (given that 1a_lvl_3b cannot be left before frame 94) (given that 1a_lvl_3b cannot be left after frame 99)
+	Command being timed: "python3 tools/cross.py rooms/vanilla/1a_lvl_3b.txt build/chain_tas/lvl_3b/route.tas rooms/vanilla/1a_lvl_5.txt build/chain_tas/lvl_5/route.tas --start build/chain_tas/entry_lvl_3b.h --keep 88 --target 8 --timeout 14400 --jobs 1 --exit-from 94 --exit-to 99 --out build/cross_lvl_3b_lvl_5_b10a8_p2of3"
+	User time (seconds): 15708.99
+	System time (seconds): 23.86
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:22:20
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 8792044
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 42
+	Minor (reclaiming a frame) page faults: 14986178
+	Voluntary context switches: 34402
+	Involuntary context switches: 92768
+	Swaps: 0
+	File system inputs: 10384
+	File system outputs: 30968
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

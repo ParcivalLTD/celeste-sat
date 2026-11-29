@@ -5,6 +5,27 @@ README and the other docs describe the project as it is; this is how it got
 there. Entries before 2026-10-12 come from `brain.md`, the working notes of
 the time, and describe the code as it was then (file names included).
 
+## 2026-11-28 and 11-29: W = 16 and the transitions on the current model, on GitHub Actions
+
+With no cluster account, the rest of the re-check ran on GitHub Actions
+(40 jobs at a time). The pipeline learned the width (`"width"`,
+`hpc/missing_windows.py`, `"skip"` for runs past GitHub's 256-job matrix
+limit) and two workflows: `edge-filter.yml` (one job per room) and
+`crossings.yml`. `tests/chain_tas.py --no-map` replays the community TAS
+from the exported rooms alone, splitting it at Chapter 1's 19 rooms and
+`lvl_end`, so CI needs no map file. A pilot window (`lvl_4` K = 41) took
+2.5 hours and 7.6 GB, so one W = 16 query per 16 GB runner. The filter
+flagged 1,103 of 1,952 windows in minutes; with the 133 never finished,
+1,136 were proven again in about 30 hours: 1,123 no, 11 yes (Leonardo's
+11 faster endings again), 2 timeouts. W = 16 on the current model: 1,938
+proven, 11 faster endings, 3 timeouts. All 36 transition checks were run
+again and proven. Two lessons from the runners: two 10 + 8 crossing queries
+at once (up to 10.4 GB each) run a 16 GB runner out of memory, and three
+10 + 8 transitions take longer than a job's 5 h 50 min, so `tools/cross.py`
+got `--exit-to` and the workflow splits a transition by the frame she
+leaves the first room on. An apt mirror failed six jobs at the install
+step for 25 minutes; the install now tries three times.
+
 ## 2026-11-28: a docs audit; the W = 16 run is incomplete
 
 The docs had fallen behind the work. `docs/methods.md` still called the

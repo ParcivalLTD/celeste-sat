@@ -1,0 +1,21 @@
+{
+ "room": "rooms/vanilla/1a_lvl_9.txt",
+ "route": "build/chain_tas/lvl_9/route.tas",
+ "exit": 97,
+ "width": 16,
+ "windows": {
+  "73": {
+   "found": false,
+   "seconds": 9504,
+   "ignored": [
+    "onGround",
+    "jumpGraceTimer",
+    "varJump",
+    "dashRefillCooldown",
+    "moveX",
+    "facing"
+   ]
+  }
+ },
+ "better": []
+}

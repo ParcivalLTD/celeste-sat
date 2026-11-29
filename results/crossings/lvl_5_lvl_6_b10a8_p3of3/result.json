@@ -1,0 +1,40 @@
+{
+ "total": 256,
+ "results": [
+  {
+   "exit_a": "<141",
+   "answer": "no (given)"
+  },
+  {
+   "exit_a": 141,
+   "answer": "no",
+   "secs": 468
+  },
+  {
+   "exit_a": 142,
+   "answer": "no",
+   "secs": 2063
+  },
+  {
+   "exit_a": 143,
+   "answer": "no",
+   "secs": 403
+  },
+  {
+   "exit_a": 144,
+   "answer": "no",
+   "secs": 573
+  },
+  {
+   "exit_a": 145,
+   "answer": "no",
+   "secs": 264
+  },
+  {
+   "exit_a": 146,
+   "answer": "no",
+   "secs": 49
+  }
+ ],
+ "proven": true
+}

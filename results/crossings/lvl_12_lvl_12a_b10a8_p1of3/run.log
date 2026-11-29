@@ -1,0 +1,33 @@
+known route: leaves 1a_lvl_12 on frame 147, 1a_lvl_12a on frame 288 (141 frames there); transition right, entry checked (C = Python)
+free: frames 138..147 of 1a_lvl_12 and the first frames of 1a_lvl_12a; target: the known state after 8 frames in 1a_lvl_12a, 1 frame(s) sooner (17 free frames in all)
+  (not asking about leaving 1a_lvl_12 after frame 142: another job answers those)
+  5 CBMC queries (one per frame she could leave 1a_lvl_12 on), 1 at a time
+  leave 1a_lvl_12 on frame 142, reach the target within 12 frames of 1a_lvl_12a: no (383s)
+  leave 1a_lvl_12 on frame 141, reach the target within 13 frames of 1a_lvl_12a: no (274s)
+  leave 1a_lvl_12 on frame 140, reach the target within 14 frames of 1a_lvl_12a: no (210s)
+  leave 1a_lvl_12 on frame 139, reach the target within 15 frames of 1a_lvl_12a: no (227s)
+  leave 1a_lvl_12 on frame 138, reach the target within 16 frames of 1a_lvl_12a: no (206s)
+proven: no route through frames 138.. of 1a_lvl_12 and the first 8 frames of 1a_lvl_12a saves 1 frame(s) (given that 1a_lvl_12 cannot be left after frame 142)
+	Command being timed: "python3 tools/cross.py rooms/vanilla/1a_lvl_12.txt build/chain_tas/lvl_12/route.tas rooms/vanilla/1a_lvl_12a.txt build/chain_tas/lvl_12a/route.tas --start build/chain_tas/entry_lvl_12.h --keep 137 --target 8 --timeout 14400 --jobs 1 --exit-to 142 --out build/cross_lvl_12_lvl_12a_b10a8_p1of3"
+	User time (seconds): 1268.91
+	System time (seconds): 20.73
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 21:41.54
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 10371620
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 43
+	Minor (reclaiming a frame) page faults: 14704916
+	Voluntary context switches: 5956
+	Involuntary context switches: 7232
+	Swaps: 0
+	File system inputs: 10640
+	File system outputs: 33688
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,35 @@
+{
+ "total": 288,
+ "results": [
+  {
+   "exit_a": ">142",
+   "answer": "no (given)"
+  },
+  {
+   "exit_a": 142,
+   "answer": "no",
+   "secs": 383
+  },
+  {
+   "exit_a": 141,
+   "answer": "no",
+   "secs": 274
+  },
+  {
+   "exit_a": 140,
+   "answer": "no",
+   "secs": 210
+  },
+  {
+   "exit_a": 139,
+   "answer": "no",
+   "secs": 227
+  },
+  {
+   "exit_a": 138,
+   "answer": "no",
+   "secs": 206
+  }
+ ],
+ "proven": true
+}

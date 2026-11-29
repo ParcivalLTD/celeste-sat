@@ -1,0 +1,44 @@
+known route: leaves 1a_lvl_1 on frame 92, 1a_lvl_2 on frame 210 (118 frames there); transition up, entry checked (C = Python)
+free: frames 83..92 of 1a_lvl_1 and the first frames of 1a_lvl_2; target: the known state after 8 frames in 1a_lvl_2, 1 frame(s) sooner (17 free frames in all)
+  17 CBMC queries (one per frame she could leave 1a_lvl_1 on), 2 at a time
+  leave 1a_lvl_1 on frame 91, reach the target within 8 frames of 1a_lvl_2: no (46s)
+  leave 1a_lvl_1 on frame 92, reach the target within 7 frames of 1a_lvl_2: no (124s)
+  leave 1a_lvl_1 on frame 90, reach the target within 9 frames of 1a_lvl_2: no (47s)
+  leave 1a_lvl_1 on frame 94, reach the target within 5 frames of 1a_lvl_2: no (122s)
+  leave 1a_lvl_1 on frame 89, reach the target within 10 frames of 1a_lvl_2: no (47s)
+  leave 1a_lvl_1 on frame 95, reach the target within 4 frames of 1a_lvl_2: no (235s)
+  leave 1a_lvl_1 on frame 88, reach the target within 11 frames of 1a_lvl_2: no (1s)
+  leave 1a_lvl_1 on frame 93, reach the target within 6 frames of 1a_lvl_2: no (593s)
+  leave 1a_lvl_1 on frame 87, reach the target within 12 frames of 1a_lvl_2: no (1s)
+  leave 1a_lvl_1 on frame 96, reach the target within 3 frames of 1a_lvl_2: no (135s)
+  leave 1a_lvl_1 on frame 86, reach the target within 13 frames of 1a_lvl_2: no (1s)
+  leave 1a_lvl_1 on frame 97, reach the target within 2 frames of 1a_lvl_2: no (78s)
+  leave 1a_lvl_1 on frame 85, reach the target within 14 frames of 1a_lvl_2: no (1s)
+  leave 1a_lvl_1 on frame 99, reach the target within 0 frames of 1a_lvl_2: no (12s)
+  leave 1a_lvl_1 on frame 84, reach the target within 15 frames of 1a_lvl_2: no (1s)
+  leave 1a_lvl_1 on frame 83, reach the target within 16 frames of 1a_lvl_2: no (1s)
+  leave 1a_lvl_1 on frame 98, reach the target within 1 frames of 1a_lvl_2: no (52s)
+proven: no route through frames 83.. of 1a_lvl_1 and the first 8 frames of 1a_lvl_2 saves 1 frame(s)
+	Command being timed: "python3 tools/cross.py rooms/vanilla/1a_lvl_1.txt build/chain_tas/lvl_1/route.tas rooms/vanilla/1a_lvl_2.txt build/chain_tas/lvl_2/route.tas --keep 82 --target 8 --timeout 14400 --jobs 2 --out build/cross_lvl_1_lvl_2_b10a8"
+	User time (seconds): 1470.24
+	System time (seconds): 19.21
+	Percent of CPU this job got: 194%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 12:46.13
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2823636
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 67
+	Minor (reclaiming a frame) page faults: 8153752
+	Voluntary context switches: 4184
+	Involuntary context switches: 7535
+	Swaps: 0
+	File system inputs: 10368
+	File system outputs: 11952
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

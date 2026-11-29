@@ -1,0 +1,46 @@
+{
+ "total": 271,
+ "results": [
+  {
+   "exit_a": 161,
+   "answer": "no",
+   "secs": 73
+  },
+  {
+   "exit_a": 163,
+   "answer": "no",
+   "secs": 8
+  },
+  {
+   "exit_a": 160,
+   "answer": "no",
+   "secs": 100
+  },
+  {
+   "exit_a": 159,
+   "answer": "no",
+   "secs": 112
+  },
+  {
+   "exit_a": 156,
+   "answer": "no",
+   "secs": 1
+  },
+  {
+   "exit_a": 162,
+   "answer": "no",
+   "secs": 132
+  },
+  {
+   "exit_a": 158,
+   "answer": "no",
+   "secs": 93
+  },
+  {
+   "exit_a": 157,
+   "answer": "no",
+   "secs": 123
+  }
+ ],
+ "proven": true
+}

@@ -1,0 +1,44 @@
+known route: leaves 1a_lvl_3 on frame 107, 1a_lvl_4 on frame 198 (91 frames there); transition up, entry checked (C = Python)
+free: frames 98..107 of 1a_lvl_3 and the first frames of 1a_lvl_4; target: the known state after 8 frames in 1a_lvl_4, 1 frame(s) sooner (17 free frames in all)
+  17 CBMC queries (one per frame she could leave 1a_lvl_3 on), 2 at a time
+  leave 1a_lvl_3 on frame 106, reach the target within 8 frames of 1a_lvl_4: no (377s)
+  leave 1a_lvl_3 on frame 107, reach the target within 7 frames of 1a_lvl_4: no (611s)
+  leave 1a_lvl_3 on frame 105, reach the target within 9 frames of 1a_lvl_4: no (199s)
+  leave 1a_lvl_3 on frame 108, reach the target within 6 frames of 1a_lvl_4: no (592s)
+  leave 1a_lvl_3 on frame 104, reach the target within 10 frames of 1a_lvl_4: no (205s)
+  leave 1a_lvl_3 on frame 109, reach the target within 5 frames of 1a_lvl_4: no (478s)
+  leave 1a_lvl_3 on frame 103, reach the target within 11 frames of 1a_lvl_4: no (171s)
+  leave 1a_lvl_3 on frame 111, reach the target within 3 frames of 1a_lvl_4: no (395s)
+  leave 1a_lvl_3 on frame 110, reach the target within 4 frames of 1a_lvl_4: no (682s)
+  leave 1a_lvl_3 on frame 102, reach the target within 12 frames of 1a_lvl_4: no (167s)
+  leave 1a_lvl_3 on frame 112, reach the target within 2 frames of 1a_lvl_4: no (209s)
+  leave 1a_lvl_3 on frame 113, reach the target within 1 frames of 1a_lvl_4: no (99s)
+  leave 1a_lvl_3 on frame 101, reach the target within 13 frames of 1a_lvl_4: no (165s)
+  leave 1a_lvl_3 on frame 114, reach the target within 0 frames of 1a_lvl_4: no (21s)
+  leave 1a_lvl_3 on frame 100, reach the target within 14 frames of 1a_lvl_4: no (179s)
+  leave 1a_lvl_3 on frame 99, reach the target within 15 frames of 1a_lvl_4: no (173s)
+  leave 1a_lvl_3 on frame 98, reach the target within 16 frames of 1a_lvl_4: no (175s)
+proven: no route through frames 98.. of 1a_lvl_3 and the first 8 frames of 1a_lvl_4 saves 1 frame(s)
+	Command being timed: "python3 tools/cross.py rooms/vanilla/1a_lvl_3.txt build/chain_tas/lvl_3/route.tas rooms/vanilla/1a_lvl_4.txt build/chain_tas/lvl_4/route.tas --start build/chain_tas/entry_lvl_3.h --keep 97 --target 8 --timeout 14400 --jobs 2 --out build/cross_lvl_3_lvl_4_b10a8"
+	User time (seconds): 4779.84
+	System time (seconds): 71.09
+	Percent of CPU this job got: 192%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 42:01.79
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 7394936
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 77
+	Minor (reclaiming a frame) page faults: 27660031
+	Voluntary context switches: 11848
+	Involuntary context switches: 25306
+	Swaps: 0
+	File system inputs: 10368
+	File system outputs: 37800
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
