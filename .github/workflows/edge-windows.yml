@@ -42,7 +42,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install CBMC
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq cbmc && cbmc --version
+        run: |
+          # three tries: on 2026-11-29 an apt mirror failed six jobs (exit 100) in 25 minutes
+          for _ in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq cbmc && break; sleep 60; done
+          cbmc --version
       - name: Prove the windows
         shell: bash
         env:
