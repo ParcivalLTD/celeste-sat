@@ -185,6 +185,8 @@ def main():
     ap.add_argument("--timeout", type=float, default=1800, help="seconds per CBMC query")
     ap.add_argument("--exit-from", type=int, help="skip the splits that leave A before this frame (already "
                     "proven impossible from the same first K frames, e.g. by tools/solve.py --from-frame K)")
+    ap.add_argument("--exit-to", type=int, help="skip the splits that leave A after this frame (to split one "
+                    "transition over several jobs: each answers the frames from --exit-from to --exit-to)")
     ap.add_argument("--jobs", type=int, help="CBMC queries at a time (default: one per core, as many as fit in free memory)")
     ap.add_argument("--check-transition", action="store_true",
                     help="only replay the known route through both rooms and check that the transition in C "
@@ -271,6 +273,10 @@ def main():
         print(f"  (not asking about leaving {na_name} before frame {a.exit_from}: --exit-from says it cannot be done)")
         results.append(dict(exit_a=f"<{a.exit_from}", answer="no (given)"))
         splits = [e for e in splits if K + e >= a.exit_from]
+    if a.exit_to:
+        print(f"  (not asking about leaving {na_name} after frame {a.exit_to}: another job answers those)")
+        results.append(dict(exit_a=f">{a.exit_to}", answer="no (given)"))
+        splits = [e for e in splits if K + e <= a.exit_to]
     jobs = a.jobs or default_jobs(steps)
     print(f"  {len(splits)} CBMC queries (one per frame she could leave {na_name} on), {jobs} at a time")
     better_frames = []
@@ -314,7 +320,8 @@ def main():
     json.dump(dict(total=total, results=results, proven=proven), open(f"{out}/result.json", "w"), indent=1)
     print(f"{'proven' if proven else 'not settled'}: no route through frames {K + 1}.. of {na_name} and the "
           f"first {M} frames of {nb_name} saves {save} frame(s)" + ("" if proven else " (some queries timed out)")
-          + (f" (given that {na_name} cannot be left before frame {a.exit_from})" if a.exit_from else ""))
+          + (f" (given that {na_name} cannot be left before frame {a.exit_from})" if a.exit_from else "")
+          + (f" (given that {na_name} cannot be left after frame {a.exit_to})" if a.exit_to else ""))
     return 0
 
 
