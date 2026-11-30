@@ -9,6 +9,6 @@
   {"room": "lvl_3b", "k": 80, "width": 16},
   {"room": "lvl_3b", "k": 84, "width": 12}
  ],
- "beam": 200000,
+ "beam": 150000,
  "timeout": 10800
 }
