@@ -1,0 +1,21 @@
+$ python3 tools/windows.py /home/runner/work/celeste-sat/celeste-sat/rooms/vanilla/1a_lvl_6a.txt /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/lvl_6a/route.tas --width 16 --from 141 --to 141 --jobs 1 --timeout 10800 --out /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_6a_k141_w16/win --start /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/entry_lvl_6a.h
+route leaves 1a_lvl_6a on frame 161; 1 windows of 16 free frames (K = 141..141), 1 at a time
+  frames 142..158 in 16: YES (451s): leaves on frame 157 instead of 161 [different exit state] -> /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_6a_k141_w16/win/win_141_better.tas
+0 windows proven, 0 timed out, 1 faster routes (results in /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_6a_k141_w16/win/windows.json)
+
+$ python3 tools/solve.py /home/runner/work/celeste-sat/celeste-sat/rooms/vanilla/1a_lvl_6b.txt --beam-width 150000 --polish --no-sat --out /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_6a_k141_w16/next --start /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_6a_k141_w16/entry_lvl_6b.h
+ (27.4s)
+Traceback (most recent call last):
+  File "/home/runner/work/celeste-sat/celeste-sat/tools/solve.py", line 226, in <module>
+    main()
+  File "/home/runner/work/celeste-sat/celeste-sat/tools/solve.py", line 151, in main
+    inc = read_tas(f"{bdir}/beam.tas")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/celeste-sat/celeste-sat/celeste_sat/tas.py", line 35, in read_tas
+    for line in read_text(path).splitlines():
+                ^^^^^^^^^^^^^^^
+  File "/home/runner/work/celeste-sat/celeste-sat/celeste_sat/paths.py", line 14, in read_text
+    with open(path, **kw) as f:
+         ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_6a_k141_w16/next/beam.tas'
+

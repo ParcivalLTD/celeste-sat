@@ -1,0 +1,8 @@
+{
+ "mode": "sweep",
+ "room": "lvl_2",
+ "beam": 100000,
+ "tas_frames": 118,
+ "beam_frames": 124,
+ "behind": 6
+}
