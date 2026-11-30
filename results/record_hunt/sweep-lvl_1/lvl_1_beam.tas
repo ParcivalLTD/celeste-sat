@@ -1,0 +1,20 @@
+# room 1a_lvl_1: exits on frame 100
+# no SAT run
+  10,X
+   1,J
+   4,R,J
+   1,J
+   2,R,J
+  17,R,K,G
+   1
+  11,J,G
+  14,X
+   1,J
+   6,R,J
+   1,J
+   3,R,J
+   6,R
+   3
+   4,X
+  11,U
+   4,J
