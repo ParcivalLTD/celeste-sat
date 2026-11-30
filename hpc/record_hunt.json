@@ -1,5 +1,5 @@
 {
- "sweep": {"rooms": "all", "beam": 100000},
+ "sweep": {"rooms": []},
  "candidates": [
   {"room": "lvl_12", "k": 126, "width": 16},
   {"room": "lvl_12", "k": 131, "width": 12},
@@ -9,6 +9,8 @@
   {"room": "lvl_3b", "k": 80, "width": 16},
   {"room": "lvl_3b", "k": 84, "width": 12}
  ],
- "beam": 150000,
+ "rejoin": [16, 20],
+ "rejoin_timeout": 14400,
+ "beam": 0,
  "timeout": 10800
 }

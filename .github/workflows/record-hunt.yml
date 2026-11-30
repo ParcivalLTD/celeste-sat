@@ -4,7 +4,10 @@
 #   "sweep":      rooms to run the beam search on from the TAS's own entry, to see
 #                 how close it gets to the TAS ("rooms": [...] or "all"; "beam")
 #   "candidates": faster room endings ({"room", "k", "width"}) whose next room is
-#                 searched anew from where they leave ("beam", "timeout")
+#                 checked anew from where they leave: the rejoin query for each of
+#                 "rejoin" (free frames, a list; [] skips it; "rejoin_timeout"),
+#                 then the beam ("beam"; 0 skips it); "timeout" is for finding
+#                 the ending again
 # Push hpc/record_hunt.json to a branch named record-hunt-run-<anything> to start
 # a run. The results go to a branch named record-hunt-results-<run id>, under
 # results/record_hunt/. Chapter 1's rooms come from the repository secret
@@ -40,9 +43,12 @@ jobs:
           beam = sw.get("beam", 100000)
           sweep = [dict(room=r, beam=beam) for r in rooms]
           cand = [dict(room=c["room"], k=c["k"], width=c["width"], beam=cfg.get("beam", 200000),
-                       timeout=cfg.get("timeout", 10800)) for c in cfg.get("candidates", [])]
+                       timeout=cfg.get("timeout", 10800), rejoin=rj,
+                       rejoin_timeout=cfg.get("rejoin_timeout", 14400))
+                  for c in cfg.get("candidates", []) for rj in (c.get("rejoin", cfg.get("rejoin", [16])) or [0])]
           print("sweep=" + json.dumps({"include": sweep or [dict(room="none", beam=0)]}))
-          print("candidates=" + json.dumps({"include": cand or [dict(room="none", k=0, width=0, beam=0, timeout=0)]}))
+          print("candidates=" + json.dumps({"include": cand or [dict(room="none", k=0, width=0, beam=0, timeout=0,
+                                                                     rejoin=0, rejoin_timeout=0)]}))
           EOF
 
   sweep:
@@ -102,18 +108,19 @@ jobs:
           [ -n "$CH1_ROOMS_B64" ] || { echo "the secret CH1_ROOMS_B64 is not set"; exit 1; }
           echo "$CH1_ROOMS_B64" | base64 -d | tar -xzf - -C rooms/vanilla
           python3 tests/chain_tas.py --no-map | tail -1
-      - name: The ending ${{ matrix.room }} K=${{ matrix.k }} W=${{ matrix.width }}, then the next room
+      - name: The ending ${{ matrix.room }} K=${{ matrix.k }} W=${{ matrix.width }}, then the next room (rejoin ${{ matrix.rejoin }})
         if: matrix.room != 'none'
         shell: bash
         run: |
           line=$(python3 hpc/record_hunt.py candidate ${{ matrix.room }} ${{ matrix.k }} ${{ matrix.width }} \
-            --beam ${{ matrix.beam }} --timeout ${{ matrix.timeout }} --out out | tail -1)
+            --beam ${{ matrix.beam }} --timeout ${{ matrix.timeout }} \
+            --rejoin ${{ matrix.rejoin }} --rejoin-timeout ${{ matrix.rejoin_timeout }} --out out | tail -1)
           echo "$line"
-          echo "::notice title=${{ matrix.room }} K=${{ matrix.k }} W=${{ matrix.width }}::$line"
+          echo "::notice title=${{ matrix.room }} K=${{ matrix.k }} W=${{ matrix.width }} rejoin ${{ matrix.rejoin }}::$line"
       - uses: actions/upload-artifact@v4
         if: always() && matrix.room != 'none'
         with:
-          name: hunt-candidate-${{ matrix.room }}-k${{ matrix.k }}-w${{ matrix.width }}
+          name: hunt-candidate-${{ matrix.room }}-k${{ matrix.k }}-w${{ matrix.width }}-r${{ matrix.rejoin }}
           path: out/
           retention-days: 14
 
@@ -148,14 +155,18 @@ jobs:
                   print(f"| {r['room']} | {r['tas_frames']} | {r['beam_frames']} | {r['behind'] if r['behind'] is not None else '-'} |")
               print()
           if ca:
-              print("| ending | saves | next room | TAS inputs there | beam there | limit | chapter |\n|---|---|---|---|---|---|---|")
+              print("| ending | saves | next room | TAS inputs there | rejoin the TAS | beam there | limit | chapter |\n"
+                    "|---|---|---|---|---|---|---|---|")
               for r in ca:
                   if "saved" not in r:
-                      print(f"| {r['room']} K={r['k']} W={r['width']} | - | {r['next']} | - | - | - | {r.get('result', '')} |")
+                      print(f"| {r['room']} K={r['k']} W={r['width']} | - | {r['next']} | - | - | - | - | {r.get('result', '')} |")
                       continue
+                  rj = r.get("rejoin")
+                  rjt = ("-" if not rj else f"by frame {rj['M']} in {rj['width']}: "
+                         + {True: f"yes, leaves on {rj.get('exit')}", False: "no", None: "timeout"}[rj["found"]])
                   ch = "; ".join(f"{k}: {v}" for k, v in r.get("chapter", {}).items()) or ("no route within the limit")
                   print(f"| {r['room']} K={r['k']} W={r['width']} | {r['saved']} | {r['next']} | "
-                        f"{r['tas_inputs_next'] or 'fail'} | {r['beam_next']} | {r['limit']} | {ch} |")
+                        f"{r['tas_inputs_next'] or 'fail'} | {rjt} | {r['beam_next']} | {r['limit']} | {ch} |")
           EOF
           git config user.name "record-hunt"
           git config user.email "actions@users.noreply.github.com"
