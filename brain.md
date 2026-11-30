@@ -17,12 +17,12 @@ Last updated: 2026-11-28.
   to a death on the same frame. Chapter 2: 3 recordings, the longest 851
   frames over 5 rooms to a death, the switch gate's position included. The
   community 1A TAS replays exactly (2,275 frames of control, 19 rooms).
-- **The certificate: W = 12 holds on the current model** (2,023 of 2,028
-  windows proven, 4 faster endings, 1 timeout; step 2 below). The Leonardo
-  campaign (Oct 2026, model of 9e3dd4f, before the tiles outside the rooms)
-  also proved 1,804 W = 16 windows and all 36 queries across the 18 room
-  transitions. Those are not re-checked yet, and W = 16 is incomplete: only
-  1,819 of its 1,952 windows ran (133 were in tasks that hit the time limit).
+- **The certificate holds on the current model** for W = 12 (2,023 of 2,028
+  windows proven), W = 16 (1,938 of 1,952) and all 18 room transitions
+  (36 of 36 checks); the rest are 4 + 11 faster endings and 1 + 3 timeouts.
+  W = 16 and the transitions were re-checked on GitHub Actions on
+  2026-11-28/29 (step 2 below). Only W = 18 over `lvl_1` still stands for the
+  Leonardo model.
 - **Checked certificates** (2026-11-17 to 11-20): `tools/certify.py` has
   drat-trim check CaDiCaL's DRAT proof of a window's "no". All 9 W = 8
   windows of `ledge` and 81 of the 83 of `lvl_1` are certified. The other two
@@ -38,7 +38,9 @@ Last updated: 2026-11-28.
 - **Chapter 2 routes are all void.** They were made with model bugs, fixed
   since. They must be solved again (step 1 below).
 - **No compute cluster.** The Leonardo account expired on 2026-10-12. Long
-  searches run on the PC.
+  proof runs went to GitHub Actions instead (the W = 16 re-check: about
+  1,100 CPU-hours over ~30 hours, 40 jobs at a time); long searches run on
+  the PC.
 - WSL on the PC is set up (Ubuntu 24.04, 12 cores, **7.9 GB RAM**); `game/`
   has both map files. The quick tests pass on a fresh clone without the
   game's files (2026-11-28); the community TAS and all 19 recordings were
@@ -148,20 +150,16 @@ for the rest); the other 620 were re-proven with CBMC on GitHub Actions
 rooms come from the repository secret `CH1_ROOMS_B64`, never from git).
 `hpc/run_flagged.sh` does the same on any Linux machine.
 
-**Still open:** the same check for the **W = 16** windows and the
-**18 room transitions**, which stand for the model of 9e3dd4f. Plan: run
-`edge_windows.py --width 16 --exact 4 --json build/edge_w16.json` (cheap,
-hours on the PC), then make `hpc/edge_flagged_w16.json` from what it flags
-**plus the 133 W = 16 windows Leonardo never finished** (their tasks hit the
-time limit): `python3 hpc/missing_windows.py --width 16 --merge
-build/edge_w16.json --json hpc/edge_flagged_w16.json`. Run those with
-`WIDTH=16 bash hpc/run_flagged.sh` or the workflow with `"width": 16` in
-`hpc/edge_run.json` (a W = 16 query is bigger than 7.2 GB: run one window
-first and set `GB_PER_QUERY`; `hpc/README.md` has the commands). The
-transitions are cheap at 6 + 3 free
-frames (about 3 core-hours on Leonardo in all) and can run on the PC:
-`python3 experiments/tas_crossings.py --before 6 --after 3`; at 10 + 8 they
-took about 50 core-hours.
+**Done 2026-11-28/29, on GitHub Actions:** W = 16 and the transitions.
+`.github/workflows/edge-filter.yml` flagged 1,103 of 1,952 W = 16 windows;
+with the 133 Leonardo never finished, 1,136 were proven again by
+`edge-windows.yml` (`"width": 16`, 5 runs split with `"skip"`, one window per
+job: a W = 16 query takes up to 9.8 GB). `crossings.yml` ran all 36
+transition checks; three 10 + 8 ones needed `"parts": 3`
+(`tools/cross.py --exit-from/--exit-to`) to fit a job's 5 h 50 min, and one
+10 + 8 query takes up to 10.4 GB, so one at a time. Numbers in
+`docs/results.md`. **Still open:** W = 18 over `lvl_1` (73 windows), the same
+way with `"width": 18`.
 
 Traps from this (also in the docstrings): a sound bound must cover where
 she can be *within* a frame, not at its end (the model clamps to the room

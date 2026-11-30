@@ -1,0 +1,35 @@
+known route: leaves 1a_lvl_8 on frame 107, 1a_lvl_8b on frame 206 (99 frames there); transition right, entry checked (C = Python)
+free: frames 102..107 of 1a_lvl_8 and the first frames of 1a_lvl_8b; target: the known state after 3 frames in 1a_lvl_8b, 1 frame(s) sooner (8 free frames in all)
+  8 CBMC queries (one per frame she could leave 1a_lvl_8 on), 4 at a time
+  leave 1a_lvl_8 on frame 108, reach the target within 1 frames of 1a_lvl_8b: no (89s)
+  leave 1a_lvl_8 on frame 107, reach the target within 2 frames of 1a_lvl_8b: no (91s)
+  leave 1a_lvl_8 on frame 109, reach the target within 0 frames of 1a_lvl_8b: no (25s)
+  leave 1a_lvl_8 on frame 105, reach the target within 4 frames of 1a_lvl_8b: no (128s)
+  leave 1a_lvl_8 on frame 104, reach the target within 5 frames of 1a_lvl_8b: no (99s)
+  leave 1a_lvl_8 on frame 106, reach the target within 3 frames of 1a_lvl_8b: no (206s)
+  leave 1a_lvl_8 on frame 103, reach the target within 6 frames of 1a_lvl_8b: no (100s)
+  leave 1a_lvl_8 on frame 102, reach the target within 7 frames of 1a_lvl_8b: no (92s)
+proven: no route through frames 102.. of 1a_lvl_8 and the first 3 frames of 1a_lvl_8b saves 1 frame(s)
+	Command being timed: "python3 tools/cross.py rooms/vanilla/1a_lvl_8.txt build/chain_tas/lvl_8/route.tas rooms/vanilla/1a_lvl_8b.txt build/chain_tas/lvl_8b/route.tas --start build/chain_tas/entry_lvl_8.h --keep 101 --target 3 --timeout 3600 --jobs 4 --out build/cross_lvl_8_lvl_8b_b6a3"
+	User time (seconds): 792.63
+	System time (seconds): 13.30
+	Percent of CPU this job got: 362%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:42.26
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3445208
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 118
+	Minor (reclaiming a frame) page faults: 6930054
+	Voluntary context switches: 2072
+	Involuntary context switches: 124011
+	Swaps: 0
+	File system inputs: 10416
+	File system outputs: 21152
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

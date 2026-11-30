@@ -213,7 +213,8 @@ per room). W = 16 is incomplete: 133 windows have no result because their
 Slurm tasks hit the time limit (`CANCELLED ... DUE TO TIME LIMIT` in 12 of the
 `results/leonardo/logs/win_*.out` logs). They are `lvl_4` K = 41-42,
 `lvl_6b` (40 windows), `lvl_8` (29), `lvl_8b` K = 64-73, `lvl_9` (40) and
-`lvl_12` (12). They are neither proven nor timeouts, and they need to be run.
+`lvl_12` (12). They are neither proven nor timeouts; they were run on the
+current model in November ([below](#w--16-and-the-18-room-transitions-on-the-current-model-2026-11-28-to-11-29)).
 
 **What the proofs say.** For 3,899 windows: no input sequence gets from the
 TAS's state at frame K to its state at frame K + W + 1 (on the compared
@@ -292,9 +293,58 @@ check answer differently.
 | timeout | 2 | 1 |
 
 So the local-optimality certificate at W = 12 holds for the current model,
-bar one window that timed out. **W = 16 (1,819 of 1,952 windows run, see
-above), W = 18 over `lvl_1` and the 18 room transitions have not been
-re-checked** against the outside tiles; they stand for the model of 9e3dd4f.
+bar one window that timed out. W = 16 and the transitions are below; **W = 18
+over `lvl_1` has not been re-checked** and stands for the model of 9e3dd4f.
+
+### W = 16 and the 18 room transitions on the current model (2026-11-28 to 11-29)
+
+The same two steps, all on GitHub Actions, plus the 133 W = 16 windows that
+never got an answer on Leonardo:
+
+1. `experiments/edge_windows.py --width 16 --exact 4`, one job per room
+   (`.github/workflows/edge-filter.yml`, run 46161991230, about 5 minutes and
+   at most 0.44 GB per room): **1,103** of the 1,952 windows can reach a tile
+   check the outside tiles decide. The other **849** are cleared; 33 of them
+   are among the 133 never finished, which go back in anyway
+   (`hpc/missing_windows.py --merge`), so **816** keep their Leonardo answer
+   (815 proven, 1 timeout) and **1,136** are proven again
+   (`hpc/edge_flagged_w16.json`; the filter's own list in `results/edge_filter/`).
+2. The 1,136 with CBMC 5.95.1 on the current model, one window per job, at
+   most 19,000 s per query (`.github/workflows/edge-windows.yml`, 5 runs of at
+   most 250 jobs plus one re-run of 6 jobs an apt mirror failed; per-window
+   results in `results/edge_rerun/w16/`, summary in
+   `results/edge_rerun/summary_w16.md`; 1,064 CPU-hours of CBMC, median 38
+   min, slowest tenth over 2 hours, at most 9.8 GB per query):
+   **1,123 no, 11 yes, 2 timeouts.** The 11 are exactly Leonardo's 11 faster
+   endings (`lvl_3b` K = 80, `lvl_6a` K = 139-143, `lvl_9b` K = 53, `lvl_12`
+   K = 126-129), each leaving its room early in a different state. Of the
+   133 never finished, 131 are proven and 2 timed out again (`lvl_6b` K = 37,
+   `lvl_9` K = 71). Three of Leonardo's four timeouts (`lvl_12a` K = 119-121)
+   are now proven; the fourth (`lvl_5` K = 52) is one the filter cleared.
+
+| W = 16, 1,952 windows | Leonardo (model of 9e3dd4f) | current model |
+|---|---|---|
+| proven ("no") | 1,804 | **1,938** |
+| faster ending ("yes") | 11 | 11 |
+| timeout | 4 | 3 |
+| no answer (task hit the time limit) | 133 | 0 |
+
+The **18 room transitions** were run again in full rather than filtered:
+`tools/cross.py` on each room change at 6 + 3 and 10 + 8 free frames, the
+same calls as `hpc/crossings.sbatch` (`.github/workflows/crossings.yml`,
+runs 46161992895 and 46205580484; `results/crossings/`). **All 36 are proven
+on the current model.** Two 10 + 8 queries at once ran a 16 GB runner out of
+memory (one query took up to 10.4 GB), and three 10 + 8 transitions took
+longer than a job's 5 h 50 min one query at a time, so those three
+(`lvl_3b` -> `lvl_5`, `lvl_5` -> `lvl_6`, `lvl_12` -> `lvl_12a`) were split by
+the frame she leaves the first room on into three jobs each
+(`tools/cross.py --exit-from/--exit-to`).
+
+So on the current model no stretch of 12 or 16 frames of the community TAS
+can be done a frame faster and reach the same state, and no room change can
+be made sooner, bar 4 windows that timed out (W = 12: 1; W = 16: 3); the
+exceptions are the 4 + 11 faster endings, which leave their room in a
+different state.
 
 ## Chapter 2: the Badeline chase
 

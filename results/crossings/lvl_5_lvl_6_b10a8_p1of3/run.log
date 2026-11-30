@@ -1,0 +1,33 @@
+known route: leaves 1a_lvl_5 on frame 139, 1a_lvl_6 on frame 256 (117 frames there); transition up, entry checked (C = Python)
+free: frames 130..139 of 1a_lvl_5 and the first frames of 1a_lvl_6; target: the known state after 8 frames in 1a_lvl_6, 1 frame(s) sooner (17 free frames in all)
+  (not asking about leaving 1a_lvl_5 after frame 134: another job answers those)
+  5 CBMC queries (one per frame she could leave 1a_lvl_5 on), 1 at a time
+  leave 1a_lvl_5 on frame 134, reach the target within 12 frames of 1a_lvl_6: no (256s)
+  leave 1a_lvl_5 on frame 133, reach the target within 13 frames of 1a_lvl_6: no (194s)
+  leave 1a_lvl_5 on frame 132, reach the target within 14 frames of 1a_lvl_6: no (163s)
+  leave 1a_lvl_5 on frame 131, reach the target within 15 frames of 1a_lvl_6: no (151s)
+  leave 1a_lvl_5 on frame 130, reach the target within 16 frames of 1a_lvl_6: no (143s)
+proven: no route through frames 130.. of 1a_lvl_5 and the first 8 frames of 1a_lvl_6 saves 1 frame(s) (given that 1a_lvl_5 cannot be left after frame 134)
+	Command being timed: "python3 tools/cross.py rooms/vanilla/1a_lvl_5.txt build/chain_tas/lvl_5/route.tas rooms/vanilla/1a_lvl_6.txt build/chain_tas/lvl_6/route.tas --start build/chain_tas/entry_lvl_5.h --keep 129 --target 8 --timeout 14400 --jobs 1 --exit-to 134 --out build/cross_lvl_5_lvl_6_b10a8_p1of3"
+	User time (seconds): 864.01
+	System time (seconds): 26.89
+	Percent of CPU this job got: 97%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 15:10.04
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 8340600
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 42
+	Minor (reclaiming a frame) page faults: 11752859
+	Voluntary context switches: 4921
+	Involuntary context switches: 6380
+	Swaps: 0
+	File system inputs: 10368
+	File system outputs: 23592
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

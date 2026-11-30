@@ -1,0 +1,24 @@
+{
+ "room": "rooms/vanilla/1a_lvl_9b.txt",
+ "route": "build/chain_tas/lvl_9b/route.tas",
+ "exit": 73,
+ "width": 16,
+ "windows": {
+  "53": {
+   "found": true,
+   "seconds": 3110,
+   "ignored": [
+    "onGround",
+    "moveX"
+   ]
+  }
+ },
+ "better": [
+  {
+   "k": 53,
+   "exit": 69,
+   "route": "/home/runner/work/celeste-sat/celeste-sat/build/cert/w16/lvl_9b_k53-53/win_53_better.tas",
+   "same_exit": false
+  }
+ ]
+}

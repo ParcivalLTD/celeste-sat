@@ -1,0 +1,167 @@
+# The 18 room transitions of the community TAS on the current model: for each room
+# change, tools/cross.py frees the last BEFORE frames of the room and asks whether
+# she can be in the TAS's exact state AFTER frames into the next room one frame
+# sooner (what experiments/tas_crossings.py and hpc/crossings.sbatch do). Both
+# settings of the Leonardo campaign, 6 + 3 and 10 + 8: 36 jobs. The results go to
+# a branch named crossings-results-<run id>, under results/crossings/.
+#
+# Push to a branch named crossings-run or crossings-run-<anything> to start a run.
+# hpc/crossings_run.json picks the transitions: "seams" (indices into Chapter 1's
+# room order, 0 = lvl_1 -> lvl_2; default all 18), "settings" ([BEFORE, AFTER]
+# pairs; default both) and "parts" (default 1): split each transition into that
+# many jobs by the frame she leaves the first room on (tools/cross.py --exit-from /
+# --exit-to), for transitions too slow for one job's 5 h 50 min. Each job also
+# reports its answer as an annotation, so it survives a failed collect.
+# Chapter 1's rooms come from the repository secret CH1_ROOMS_B64 (see
+# edge-windows.yml); only result.json and the log of each transition are uploaded.
+name: crossings
+
+on:
+  push:
+    branches: [crossings-run, "crossings-run-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          cfg = json.load(open("hpc/crossings_run.json")) if os.path.exists("hpc/crossings_run.json") else {}
+          seams = cfg.get("seams", list(range(18)))
+          settings = [f"{b} {a}" for b, a in cfg.get("settings", [[6, 3], [10, 8]])]
+          n = cfg.get("parts", 1)
+          include = [dict(seam=s, setting=t, part=p, parts=n)
+                     for s in seams for t in settings for p in range(1, n + 1)]
+          print("matrix=" + json.dumps({"include": include}))
+          EOF
+
+  cross:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CBMC
+        run: |
+          # three tries: on 2026-11-29 an apt mirror failed six jobs (exit 100) in 25 minutes
+          for _ in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq cbmc && break; sleep 60; done
+          cbmc --version
+      - name: Rooms from the secret, the community TAS through the model
+        shell: bash
+        env:
+          CH1_ROOMS_B64: ${{ secrets.CH1_ROOMS_B64 }}
+        run: |
+          [ -n "$CH1_ROOMS_B64" ] || { echo "the secret CH1_ROOMS_B64 is not set"; exit 1; }
+          echo "$CH1_ROOMS_B64" | base64 -d | tar -xzf - -C rooms/vanilla
+          python3 tests/chain_tas.py --no-map | tail -1
+      - name: The transition
+        id: cross
+        shell: bash
+        run: |
+          read -r BEFORE AFTER <<< "${{ matrix.setting }}"
+          read -r A B <<< "$(python3 -c "import sys; sys.path.insert(0, '.'); from celeste_sat.community import CH1_ORDER as o; i = ${{ matrix.seam }}; print(o[i], o[i + 1])")"
+          N=$(python3 -c "import sys; sys.path.insert(0, '.'); from celeste_sat.tas import read_tas; print(len(read_tas('build/chain_tas/$A/route.tas')))")
+          # 10 + 8: one query at a time. Two at once ran a 16 GB runner out of memory
+          # (lvl_3b -> lvl_5 and lvl_5 -> lvl_6 ended with exit 143 after 1.5 hours);
+          # on Leonardo the slowest of these transitions took 3.8 hours in all.
+          if [ "$BEFORE" -le 6 ]; then JOBS=$(nproc); TIMEOUT=3600; else JOBS=1; TIMEOUT=14400; fi
+          NAME="${A}_${B}_b${BEFORE}a${AFTER}"
+          # part P of PARTS: the splits e = LO..HI of the BEFORE + AFTER - 1 (she leaves A on frame K + e)
+          P=${{ matrix.part }}; PARTS=${{ matrix.parts }}; K=$((N - BEFORE)); STEPS=$((BEFORE + AFTER - 1))
+          LO=$(( (P - 1) * STEPS / PARTS + 1 )); HI=$(( P * STEPS / PARTS ))
+          SPLIT=()
+          if [ "$PARTS" -gt 1 ]; then
+            NAME="${NAME}_p${P}of${PARTS}"
+            [ "$LO" -gt 1 ] && SPLIT+=(--exit-from $((K + LO)))
+            [ "$HI" -lt "$STEPS" ] && SPLIT+=(--exit-to $((K + HI)))
+          fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          START=()
+          [ -f "build/chain_tas/entry_$A.h" ] && START=(--start "build/chain_tas/entry_$A.h")
+          mkdir -p out
+          /usr/bin/time -v python3 tools/cross.py "rooms/vanilla/1a_$A.txt" "build/chain_tas/$A/route.tas" \
+            "rooms/vanilla/1a_$B.txt" "build/chain_tas/$B/route.tas" "${START[@]}" \
+            --keep "$K" --target "$AFTER" --timeout "$TIMEOUT" --jobs "$JOBS" "${SPLIT[@]}" \
+            --out "build/cross_$NAME" 2>&1 | tee out/run.log
+          echo "::notice title=$NAME::$(grep -E '^(proven|route|not settled)' out/run.log | tail -1 || true)"
+          cp "build/cross_$NAME/result.json" out/
+          cp "build/cross_$NAME/better.tas" out/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cross-${{ matrix.seam }}-${{ steps.cross.outputs.name || format('{0}-{1}', matrix.seam, matrix.part) }}
+          path: out/
+          retention-days: 14
+
+  collect:
+    needs: cross
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: cross-*
+      - name: Summarise and push
+        shell: bash
+        run: |
+          mkdir -p results/crossings
+          for d in artifacts/cross-*/; do
+            n=$(basename "$d"); n=${n#cross-*-}
+            mkdir -p "results/crossings/$n"
+            cp "$d"/* "results/crossings/$n/" 2>/dev/null || true
+          done
+          python3 - <<'EOF' | tee results/crossings/summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os, re
+          from collections import defaultdict
+          parts = defaultdict(dict)                       # transition -> part name -> verdict
+          peak = 0
+          for d in sorted(glob.glob("results/crossings/*/")):
+              n = os.path.basename(d.rstrip("/"))
+              m = re.match(r"(.+_b\d+a\d+?)(?:_p(\d+)of(\d+))?$", n)
+              if not m:
+                  continue
+              key, of = m.group(1), int(m.group(3) or 1)
+              log = open(d + "run.log").read() if os.path.exists(d + "run.log") else ""
+              peak = max([peak] + [int(x) for x in re.findall(r"Maximum resident set size \(kbytes\): (\d+)", log)])
+              r = json.load(open(d + "result.json")) if os.path.exists(d + "result.json") else None
+              v = ("no result" if r is None else f"faster: {r['better']} frames (known {r['total']})" if "better" in r
+                   else "proven" if r.get("proven") else "not settled")
+              parts[key][n] = (v, of)
+          print("| transition | setting | answer |")
+          print("|---|---|---|")
+          for key in sorted(parts):
+              got = parts[key]
+              of = max(o for _, o in got.values())
+              vs = [v for v, _ in got.values()]
+              faster = [v for v in vs if v.startswith("faster")]
+              ans = (faster[0] if faster else "proven" if len(got) == of and all(v == "proven" for v in vs)
+                     else f"open ({len(got)} of {of} parts: {', '.join(sorted(set(vs)))})")
+              if of > 1 and not faster and ans == "proven":
+                  ans += f" (in {of} parts)"
+              a_b, setting = key.rsplit("_", 1)
+              print(f"| {a_b} | {setting} | {ans} |")
+          print(f"\nlargest single process: {peak} kB")
+          EOF
+          git config user.name "crossings"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b "crossings-results-${{ github.run_id }}"
+          git add results/crossings
+          git commit -q -m "Room transitions on the current model (run ${{ github.run_id }})"
+          git push origin "crossings-results-${{ github.run_id }}"

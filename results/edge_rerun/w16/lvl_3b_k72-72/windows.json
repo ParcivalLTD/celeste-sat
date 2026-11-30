@@ -1,0 +1,18 @@
+{
+ "room": "rooms/vanilla/1a_lvl_3b.txt",
+ "route": "build/chain_tas/lvl_3b/route.tas",
+ "exit": 98,
+ "width": 16,
+ "windows": {
+  "72": {
+   "found": false,
+   "seconds": 1814,
+   "ignored": [
+    "onGround",
+    "jumpGraceTimer",
+    "dashRefillCooldown"
+   ]
+  }
+ },
+ "better": []
+}

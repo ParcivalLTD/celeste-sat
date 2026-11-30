@@ -1,0 +1,25 @@
+{
+ "room": "rooms/vanilla/1a_lvl_6a.txt",
+ "route": "build/chain_tas/lvl_6a/route.tas",
+ "exit": 161,
+ "width": 16,
+ "windows": {
+  "143": {
+   "found": true,
+   "seconds": 162,
+   "ignored": [
+    "onGround",
+    "moveX",
+    "facing"
+   ]
+  }
+ },
+ "better": [
+  {
+   "k": 143,
+   "exit": 158,
+   "route": "/home/runner/work/celeste-sat/celeste-sat/build/cert/w16/lvl_6a_k143-143/win_143_better.tas",
+   "same_exit": false
+  }
+ ]
+}

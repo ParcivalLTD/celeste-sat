@@ -1,0 +1,26 @@
+route leaves 1a_lvl_10a on frame 204; 1 windows of 16 free frames (K = 178..178), 1 at a time
+  frames 179..195 in 16: no (193s)
+1 windows proven, 0 timed out, 0 faster routes (results in /home/runner/work/celeste-sat/celeste-sat/build/cert/w16/lvl_10a_k178-178/windows.json)
+	Command being timed: "python3 tools/windows.py rooms/vanilla/1a_lvl_10a.txt build/chain_tas/lvl_10a/route.tas --start build/chain_tas/entry_lvl_10a.h --width 16 --from 178 --to 178 --jobs 1 --timeout 19000 --out build/cert/w16/lvl_10a_k178-178"
+	User time (seconds): 192.53
+	System time (seconds): 2.08
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:16.39
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2956848
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 380
+	Minor (reclaiming a frame) page faults: 914137
+	Voluntary context switches: 5094
+	Involuntary context switches: 1487
+	Swaps: 0
+	File system inputs: 64984
+	File system outputs: 1832
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

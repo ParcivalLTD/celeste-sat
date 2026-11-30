@@ -41,17 +41,15 @@ SAT: can she leave by frame 17? (9 free frames) ... no -> 18 is optimal (224s)
   Leonardo (~2,300 core-hours) asked, over the whole community TAS of
   Chapter 1, whether any 12- or 16-frame stretch of the route can be
   shortened to reach the same state, and across all 18 room transitions.
-  Those proofs were made before the model had the tiles the game keeps
-  outside each room, so the 12-frame windows were checked again on the
-  current model: **2,023 of 2,028 are proven**, 4 are faster room *endings*
-  that leave in a different state and break the next room, and 1 timed out
-  ([docs/results.md](docs/results.md#the-w--12-certificate-against-the-tiles-outside-the-rooms-2026-10-19)).
-  **The 16-frame windows and the room transitions have not been re-checked
-  yet**; they stand only for the model before that fix. The 16-frame run is
-  also incomplete: 1,819 of its 1,952 windows have a result, and the other
-  133 were in Slurm tasks that hit their time limit. The frames left are
-  in the seams between rooms
-  ([docs/results.md](docs/results.md#the-leonardo-campaign-october-2026)).
+  Those proofs predate the tiles the game keeps outside each room, so every
+  window the outside tiles could affect, and every transition, was proven
+  again on the current model, on GitHub Actions. **12 frames: 2,023 of
+  2,028 proven; 16 frames: 1,938 of 1,952 proven; all 36 transition checks
+  proven.** The rest are 15 faster room *endings* that leave in a different
+  state and break the next room, and 4 timeouts
+  ([12 frames](docs/results.md#the-w--12-certificate-against-the-tiles-outside-the-rooms-2026-10-19),
+  [16 frames and the transitions](docs/results.md#w--16-and-the-18-room-transitions-on-the-current-model-2026-11-28-to-11-29)).
+  The frames left are in the seams between rooms.
 - **Checked certificates.** `tools/certify.py` re-solves a window's formula
   with CaDiCaL and has drat-trim check the DRAT proof, so a "no" no longer
   rests on the SAT solver. All 9 eight-frame windows of the demo room `ledge`

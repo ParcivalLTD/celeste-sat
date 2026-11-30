@@ -1,6 +1,6 @@
 % celeste-sat technical report -- DRAFT.
 % Build: cd docs/report && pdflatex report && bibtex report && pdflatex report && pdflatex report
-% The Chapter 1 numbers are from results/certificates/lvl_1_w8.json; the W = 12 re-check from docs/results.md and results/edge_rerun/.
+% The Chapter 1 numbers are from results/certificates/lvl_1_w8.json; the re-checks on the current model from docs/results.md, results/edge_rerun/ and results/crossings/.
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage{booktabs}
@@ -37,8 +37,9 @@ windows of 16 frames were cut off by the time limit), 3,899 of them were proven
 impossible to shorten to the same state, and all 36 queries around the 18 room
 transitions were proven. Those proofs predate a fix to the model (the tiles the
 game keeps outside each room). Re-checked on the current model, 2,023 of the
-2,028 windows of 12 frames are proven; the windows of 16 and 18 frames and the
-transitions have not been re-checked. To remove the SAT solver from the trusted base, we
+2,028 windows of 12 frames and 1,938 of the 1,952 of 16 frames are proven
+(the rest are 15 faster room endings in a different state and 4 timeouts), and
+all 36 transition queries are proven again. To remove the SAT solver from the trusted base, we
 re-solve windows with CaDiCaL, emit DRAT proofs, and check them with
 drat-trim. What remains trusted is the translation of the harness to CNF and the model itself.
 \end{abstract}
@@ -135,8 +136,35 @@ with CBMC~5.95.1 (about 180 core-hours): 616 \emph{no}, and 4 \emph{yes}, the
 known faster endings. In all, 2,023 windows are proven on the current model,
 4 are faster endings and 1 timed out (Leonardo: 2,022, 4 and 2). The flood is
 an over-approximation by construction, checked against the exact model on 22
-windows, but not itself proven. The $W{=}16$ and $W{=}18$ windows and the
-crossings have not been re-checked; they hold for the model before the fix.
+windows, but not itself proven.
+
+For $W{=}16$ the same filter (4 exact frames, 12 flooded) cannot rule out
+1,103 of the 1,952 windows. With the 133 that never ran, 1,136 windows were
+proven again on the current model, one per GitHub Actions job (about 1,060
+CPU-hours of CBMC, median 38 minutes, at most 9.8\,GB per query): 1,123
+\emph{no}, 11 \emph{yes} (exactly Leonardo's 11 faster endings) and 2
+timeouts at 19,000\,s. With the 816 windows the filter clears, 1,938 windows
+are proven on the current model, 11 are faster endings and 3 timed out
+(Table~\ref{tab:current}). All 36 crossing queries were run again in full and
+proven; three of them took longer than a job's 5\,h\,50\,min one query at a
+time and were split by the frame on which she leaves the first room. Only
+the $W{=}18$ windows of \code{lvl\_1} have not been re-checked.
+
+\begin{table}[t]
+\centering
+\caption{Window proofs on the current model}
+\label{tab:current}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$W$ & windows & proven & timeout & ``faster'' \\
+\midrule
+12 & 2,028 & 2,023 & 1 & 4 \\
+16 & 1,952 & 1,938 & 3 & 11 \\
+\midrule
+total & 3,980 & 3,961 & 4 & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[t]
 \centering

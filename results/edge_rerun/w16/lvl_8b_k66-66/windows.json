@@ -1,0 +1,23 @@
+{
+ "room": "rooms/vanilla/1a_lvl_8b.txt",
+ "route": "build/chain_tas/lvl_8b/route.tas",
+ "exit": 99,
+ "width": 16,
+ "windows": {
+  "66": {
+   "found": false,
+   "seconds": 6056,
+   "ignored": [
+    "onGround",
+    "jumpGraceTimer",
+    "dashCooldown",
+    "dashRefillCooldown",
+    "dashAttack",
+    "wallBoost",
+    "maxFall",
+    "moveX"
+   ]
+  }
+ },
+ "better": []
+}
