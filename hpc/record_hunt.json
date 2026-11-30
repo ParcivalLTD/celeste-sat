@@ -1,14 +1,1 @@
-{
- "sweep": {"rooms": "all", "beam": 100000},
- "candidates": [
-  {"room": "lvl_12", "k": 126, "width": 16},
-  {"room": "lvl_12", "k": 131, "width": 12},
-  {"room": "lvl_6a", "k": 140, "width": 16},
-  {"room": "lvl_6a", "k": 141, "width": 16},
-  {"room": "lvl_9b", "k": 53, "width": 16},
-  {"room": "lvl_3b", "k": 80, "width": 16},
-  {"room": "lvl_3b", "k": 84, "width": 12}
- ],
- "beam": 200000,
- "timeout": 10800
-}
+{"sweep": {"rooms": ["lvl_1"], "beam": 2000}, "candidates": [{"room": "lvl_3b", "k": 80, "width": 16}], "beam": 2000, "timeout": 3600}
