@@ -1,0 +1,16 @@
+# room 1a_lvl_9b: exits on frame 71
+# no SAT run
+   1
+   1,R
+   2,R,J
+   1,J
+  11,R,J
+   4,X
+  11,R,U
+   7,L
+   1
+   1,L
+   3,R,J
+   4,X
+  13,U
+  11,J

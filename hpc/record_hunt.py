@@ -168,6 +168,7 @@ def candidate(a):
 
     # 1. the faster ending, found again (or given)
     if a.ending:
+        os.makedirs(work, exist_ok=True)
         ending = os.path.join(a.out, f"{room}_given_ending.tas")
         shutil.copy(a.ending, ending)
         return candidate_from(a, r, room, nxt, work, ending, log)

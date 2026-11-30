@@ -1,13 +1,7 @@
 {
  "sweep": {"rooms": []},
  "candidates": [
-  {"room": "lvl_12", "k": 126, "width": 16},
-  {"room": "lvl_12", "k": 131, "width": 12},
-  {"room": "lvl_6a", "k": 140, "width": 16},
-  {"room": "lvl_6a", "k": 141, "width": 16},
-  {"room": "lvl_9b", "k": 53, "width": 16},
-  {"room": "lvl_3b", "k": 80, "width": 16},
-  {"room": "lvl_3b", "k": 84, "width": 12}
+  {"room": "lvl_9b", "k": 0, "width": 0, "ending": "hpc/record_hunt_endings/lvl_9b_beam71.tas"}
  ],
  "rejoin": [16, 20],
  "rejoin_timeout": 14400,
