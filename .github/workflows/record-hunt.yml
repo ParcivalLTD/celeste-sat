@@ -1,0 +1,165 @@
+# hpc/record_hunt.py on GitHub Actions: where the window and transition proofs
+# leave room for a faster community TAS. Two kinds of job, set in
+# hpc/record_hunt.json:
+#   "sweep":      rooms to run the beam search on from the TAS's own entry, to see
+#                 how close it gets to the TAS ("rooms": [...] or "all"; "beam")
+#   "candidates": faster room endings ({"room", "k", "width"}) whose next room is
+#                 searched anew from where they leave ("beam", "timeout")
+# Push hpc/record_hunt.json to a branch named record-hunt-run-<anything> to start
+# a run. The results go to a branch named record-hunt-results-<run id>, under
+# results/record_hunt/. Chapter 1's rooms come from the repository secret
+# CH1_ROOMS_B64 (see edge-windows.yml); only routes (inputs), result.json and
+# logs are uploaded, never the room builds.
+name: record-hunt
+
+on:
+  push:
+    branches: ["record-hunt-run-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      sweep: ${{ steps.m.outputs.sweep }}
+      candidates: ${{ steps.m.outputs.candidates }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, sys
+          sys.path.insert(0, ".")
+          from celeste_sat.community import CH1_ORDER
+          cfg = json.load(open("hpc/record_hunt.json"))
+          sw = cfg.get("sweep", {})
+          rooms = CH1_ORDER if sw.get("rooms") == "all" else sw.get("rooms", [])
+          beam = sw.get("beam", 100000)
+          sweep = [dict(room=r, beam=beam) for r in rooms]
+          cand = [dict(room=c["room"], k=c["k"], width=c["width"], beam=cfg.get("beam", 200000),
+                       timeout=cfg.get("timeout", 10800)) for c in cfg.get("candidates", [])]
+          print("sweep=" + json.dumps({"include": sweep or [dict(room="none", beam=0)]}))
+          print("candidates=" + json.dumps({"include": cand or [dict(room="none", k=0, width=0, beam=0, timeout=0)]}))
+          EOF
+
+  sweep:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.sweep) }}
+    steps:
+      - uses: actions/checkout@v4
+        if: matrix.room != 'none'
+      - name: Rooms from the secret, the community TAS through the model
+        if: matrix.room != 'none'
+        shell: bash
+        env:
+          CH1_ROOMS_B64: ${{ secrets.CH1_ROOMS_B64 }}
+        run: |
+          [ -n "$CH1_ROOMS_B64" ] || { echo "the secret CH1_ROOMS_B64 is not set"; exit 1; }
+          echo "$CH1_ROOMS_B64" | base64 -d | tar -xzf - -C rooms/vanilla
+          python3 tests/chain_tas.py --no-map | tail -1
+      - name: Beam search on ${{ matrix.room }} from the TAS's entry
+        if: matrix.room != 'none'
+        shell: bash
+        run: |
+          line=$(python3 hpc/record_hunt.py sweep ${{ matrix.room }} --beam ${{ matrix.beam }} --out out | tail -1)
+          echo "$line"
+          echo "::notice title=sweep ${{ matrix.room }}::$line"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.room != 'none'
+        with:
+          name: hunt-sweep-${{ matrix.room }}
+          path: out/
+          retention-days: 14
+
+  candidate:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.candidates) }}
+    steps:
+      - uses: actions/checkout@v4
+        if: matrix.room != 'none'
+      - name: Install CBMC
+        if: matrix.room != 'none'
+        run: |
+          for _ in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq cbmc && break; sleep 60; done
+          cbmc --version
+      - name: Rooms from the secret, the community TAS through the model
+        if: matrix.room != 'none'
+        shell: bash
+        env:
+          CH1_ROOMS_B64: ${{ secrets.CH1_ROOMS_B64 }}
+        run: |
+          [ -n "$CH1_ROOMS_B64" ] || { echo "the secret CH1_ROOMS_B64 is not set"; exit 1; }
+          echo "$CH1_ROOMS_B64" | base64 -d | tar -xzf - -C rooms/vanilla
+          python3 tests/chain_tas.py --no-map | tail -1
+      - name: The ending ${{ matrix.room }} K=${{ matrix.k }} W=${{ matrix.width }}, then the next room
+        if: matrix.room != 'none'
+        shell: bash
+        run: |
+          line=$(python3 hpc/record_hunt.py candidate ${{ matrix.room }} ${{ matrix.k }} ${{ matrix.width }} \
+            --beam ${{ matrix.beam }} --timeout ${{ matrix.timeout }} --out out | tail -1)
+          echo "$line"
+          echo "::notice title=${{ matrix.room }} K=${{ matrix.k }} W=${{ matrix.width }}::$line"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.room != 'none'
+        with:
+          name: hunt-candidate-${{ matrix.room }}-k${{ matrix.k }}-w${{ matrix.width }}
+          path: out/
+          retention-days: 14
+
+  collect:
+    needs: [plan, sweep, candidate]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: hunt-*
+      - name: Summarise and push
+        shell: bash
+        run: |
+          mkdir -p results/record_hunt
+          for d in artifacts/hunt-*/; do
+            n=$(basename "$d"); n=${n#hunt-}
+            mkdir -p "results/record_hunt/$n" && cp "$d"/* "results/record_hunt/$n/" 2>/dev/null || true
+          done
+          python3 - <<'EOF' | tee results/record_hunt/summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os
+          rs = [json.load(open(f)) for f in sorted(glob.glob("results/record_hunt/*/result.json"))]
+          sw = [r for r in rs if r["mode"] == "sweep"]
+          ca = [r for r in rs if r["mode"] == "candidate"]
+          if sw:
+              print("| room (beam from the TAS's entry) | TAS | beam | difference |\n|---|---|---|---|")
+              for r in sw:
+                  print(f"| {r['room']} | {r['tas_frames']} | {r['beam_frames']} | {r['behind'] if r['behind'] is not None else '-'} |")
+              print()
+          if ca:
+              print("| ending | saves | next room | TAS inputs there | beam there | limit | chapter |\n|---|---|---|---|---|---|---|")
+              for r in ca:
+                  if "saved" not in r:
+                      print(f"| {r['room']} K={r['k']} W={r['width']} | - | {r['next']} | - | - | - | {r.get('result', '')} |")
+                      continue
+                  ch = "; ".join(f"{k}: {v}" for k, v in r.get("chapter", {}).items()) or ("no route within the limit")
+                  print(f"| {r['room']} K={r['k']} W={r['width']} | {r['saved']} | {r['next']} | "
+                        f"{r['tas_inputs_next'] or 'fail'} | {r['beam_next']} | {r['limit']} | {ch} |")
+          EOF
+          git config user.name "record-hunt"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b "record-hunt-results-${{ github.run_id }}"
+          git add results/record_hunt
+          git commit -q -m "Record hunt (run ${{ github.run_id }})"
+          git push origin "record-hunt-results-${{ github.run_id }}"
