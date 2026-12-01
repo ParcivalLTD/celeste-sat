@@ -1,0 +1,38 @@
+{
+ "mode": "candidate",
+ "room": "lvl_3b",
+ "k": 0,
+ "width": 0,
+ "next": "lvl_5",
+ "beam": 0,
+ "tas_exit": 98,
+ "new_exit": 96,
+ "saved": 2,
+ "next_tas_frames": 139,
+ "limit": 140,
+ "tas_inputs_next": null,
+ "entry": {
+  "x": 40,
+  "y": 283
+ },
+ "exit_speed": [
+  54.17,
+  -105.0
+ ],
+ "beam_next": null,
+ "graft": {
+  "best": 145,
+  "polished": 145,
+  "restarts": 132,
+  "per_shift": {
+   "-2": 146,
+   "-1": 152,
+   "0": 148,
+   "1": 150,
+   "2": 149
+  },
+  "beam": 100000
+ },
+ "beats": false,
+ "chapter": {}
+}

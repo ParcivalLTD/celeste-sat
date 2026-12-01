@@ -1,0 +1,30 @@
+# room 1a_lvl_5: exits on frame 145
+# no SAT run
+   5
+   5,R
+   1
+   4,L,X
+  18,R
+   6,R,J
+   2,R
+   9
+   2,R
+   4,L,X
+   4,L,D
+   2,R
+   1,J
+   1,R,J
+   1,R
+  14,R,J,G
+   1,R,K,G
+   2,J,G
+   8,R,J
+   5,R
+   1,J
+   1
+   4,L,X
+   7,R
+   8
+   4,X
+  10,U
+  15,J
