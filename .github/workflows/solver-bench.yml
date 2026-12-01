@@ -1,0 +1,181 @@
+# Is another SAT solver faster than CBMC's built-in MiniSat on Chapter 1's queries?
+# Windows already proven at W = 16 on the current model (results/edge_rerun/w16/),
+# picked across the spread of their MiniSat times, plus one "yes" and the two that
+# timed out, each run once per solver in "solvers" (hpc/solver_bench.json; minisat
+# is CBMC's own, anything else is handed the formula through
+# --external-sat-solver, see celeste_sat/cbmc.py's CBMC_SAT_SOLVER); and the
+# record hunt's two rejoin queries that timed out after 4 hours ("rejoin").
+# Push a branch named solver-bench-run-<anything> to start it; the answers land
+# as annotations and in results/solver_bench/ on a solver-bench-results-<run id>
+# branch.
+name: solver bench
+
+on:
+  push:
+    branches: ["solver-bench-run-*"]
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      windows: ${{ steps.m.outputs.windows }}
+      rejoin: ${{ steps.m.outputs.rejoin }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json
+          cfg = json.load(open("hpc/solver_bench.json"))
+          win = [dict(room=w["room"], k=w["k"], width=cfg["width"], timeout=cfg["timeout"], solver=s,
+                      minisat_seconds=w["minisat_seconds"], answer=w["answer"])
+                 for w in cfg.get("windows", []) for s in cfg["solvers"]]
+          rj = [dict(r, timeout=cfg.get("rejoin_timeout", 14400)) for r in cfg.get("rejoin", [])]
+          none = dict(room="none", k=0, width=0, timeout=0, solver="", rejoin=0, minisat_seconds=0, answer="")
+          print("windows=" + json.dumps({"include": win or [none]}))
+          print("rejoin=" + json.dumps({"include": rj or [none]}))
+          EOF
+
+  window:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.windows) }}
+    name: window ${{ matrix.room }} K=${{ matrix.k }} ${{ matrix.solver }}
+    steps:
+      - uses: actions/checkout@v4
+        if: matrix.room != 'none'
+      - name: Install CBMC and the solvers
+        if: matrix.room != 'none'
+        run: |
+          for _ in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq cbmc cadical && break; sleep 60; done
+          cbmc --version; cadical --version
+      - name: The window with ${{ matrix.solver }}
+        if: matrix.room != 'none'
+        shell: bash
+        env:
+          CH1_ROOMS_B64: ${{ secrets.CH1_ROOMS_B64 }}
+        run: |
+          [ -n "$CH1_ROOMS_B64" ] || { echo "the secret CH1_ROOMS_B64 is not set"; exit 1; }
+          echo "$CH1_ROOMS_B64" | base64 -d | tar -xzf - -C rooms/vanilla
+          R=${{ matrix.room }}; K=${{ matrix.k }}; W=${{ matrix.width }}
+          mkdir -p "build/chain_tas/$R" out
+          cp "results/leonardo/chain_tas/$R/route.tas" "build/chain_tas/$R/route.tas"
+          START=()
+          if [ -f "hpc/entry_states/ch1/entry_$R.h" ]; then
+            cp "hpc/entry_states/ch1/entry_$R.h" "build/chain_tas/entry_$R.h"
+            START=(--start "build/chain_tas/entry_$R.h")
+          fi
+          [ "${{ matrix.solver }}" = minisat ] || export CBMC_SAT_SOLVER=${{ matrix.solver }}
+          /usr/bin/time -v -o out/time.txt python3 tools/windows.py "rooms/vanilla/1a_$R.txt" \
+            "build/chain_tas/$R/route.tas" "${START[@]}" --width "$W" --from "$K" --to "$K" \
+            --jobs 1 --timeout ${{ matrix.timeout }} --out "build/bench/${R}_$K" 2>&1 | tee out/run.log
+          cp "build/bench/${R}_$K/windows.json" out/ 2>/dev/null || true
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, re
+          m = ${{ toJSON(matrix) }}
+          try:
+              v = json.load(open("out/windows.json"))["windows"][str(m["k"])]
+              ans = {True: "yes", False: "no", None: "timeout"}[v["found"]]
+              sec = v["seconds"]
+          except (OSError, KeyError):
+              ans, sec = "error", None
+          rss = re.search(r"Maximum resident set size \(kbytes\): (\d+)", open("out/time.txt").read())
+          gb = round(int(rss.group(1)) / 1048576, 1) if rss else None
+          json.dump(dict(m, result=ans, seconds=sec, max_gb=gb), open("out/bench.json", "w"), indent=1)
+          print(f"::notice title=bench {m['room']} K={m['k']} {m['solver']}::{ans} in {sec}s "
+                f"(MiniSat before: {m['answer']} in {m['minisat_seconds']}s), {gb} GB")
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.room != 'none'
+        with:
+          name: bench-window-${{ matrix.room }}-k${{ matrix.k }}-${{ matrix.solver }}
+          path: out/
+          retention-days: 14
+
+  rejoin:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.rejoin) }}
+    name: rejoin ${{ matrix.room }} K=${{ matrix.k }} W=${{ matrix.rejoin }} ${{ matrix.solver }}
+    steps:
+      - uses: actions/checkout@v4
+        if: matrix.room != 'none'
+      - name: Install CBMC and the solvers
+        if: matrix.room != 'none'
+        run: |
+          for _ in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq cbmc cadical && break; sleep 60; done
+          cbmc --version; cadical --version
+      - name: The rooms, and the TAS split by room
+        if: matrix.room != 'none'
+        shell: bash
+        env:
+          CH1_ROOMS_B64: ${{ secrets.CH1_ROOMS_B64 }}
+        run: |
+          [ -n "$CH1_ROOMS_B64" ] || { echo "the secret CH1_ROOMS_B64 is not set"; exit 1; }
+          echo "$CH1_ROOMS_B64" | base64 -d | tar -xzf - -C rooms/vanilla
+          python3 tests/chain_tas.py --no-map | tail -1
+      - name: The rejoin with ${{ matrix.solver }}
+        if: matrix.room != 'none'
+        shell: bash
+        run: |
+          [ "${{ matrix.solver }}" = minisat ] || export CBMC_SAT_SOLVER=${{ matrix.solver }}
+          line=$(python3 hpc/record_hunt.py candidate ${{ matrix.room }} ${{ matrix.k }} ${{ matrix.width }} \
+            --beam 0 --rejoin ${{ matrix.rejoin }} --rejoin-timeout ${{ matrix.timeout }} --out out | tail -1)
+          echo "$line"
+          echo "::notice title=bench rejoin ${{ matrix.room }} K=${{ matrix.k }} W=${{ matrix.rejoin }} ${{ matrix.solver }}::$line"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.room != 'none'
+        with:
+          name: bench-rejoin-${{ matrix.room }}-k${{ matrix.k }}-r${{ matrix.rejoin }}-${{ matrix.solver }}
+          path: out/
+          retention-days: 14
+
+  collect:
+    needs: [plan, window, rejoin]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: bench-*
+      - name: Summarise and push
+        shell: bash
+        run: |
+          mkdir -p results/solver_bench
+          for d in artifacts/bench-*/; do
+            n=$(basename "$d"); n=${n#bench-}
+            mkdir -p "results/solver_bench/$n" && cp "$d"/* "results/solver_bench/$n/" 2>/dev/null || true
+          done
+          python3 - <<'EOF' | tee results/solver_bench/summary.md >> "$GITHUB_STEP_SUMMARY"
+          import glob, json
+          rs = [json.load(open(f)) for f in sorted(glob.glob("results/solver_bench/window-*/bench.json"))]
+          by = {}
+          for r in rs:
+              by.setdefault((r["room"], r["k"]), {})[r["solver"]] = r
+          solvers = sorted({r["solver"] for r in rs})
+          print("| window | before (MiniSat) | " + " | ".join(solvers) + " |")
+          print("|---|---|" + "---|" * len(solvers))
+          for (room, k), d in sorted(by.items(), key=lambda x: next(iter(x[1].values()))["minisat_seconds"]):
+              first = next(iter(d.values()))
+              cells = [f"{d[s]['result']} {d[s]['seconds']} s, {d[s]['max_gb']} GB" if s in d else "-" for s in solvers]
+              print(f"| {room} K={k} | {first['answer']} {first['minisat_seconds']} s | " + " | ".join(cells) + " |")
+          for f in sorted(glob.glob("results/solver_bench/rejoin-*/result.json")):
+              r = json.load(open(f))
+              print(f"\n{f.split('/')[2]}: {r.get('rejoin')}")
+          EOF
+          git config user.name "solver-bench"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b "solver-bench-results-${{ github.run_id }}"
+          git add results/solver_bench
+          git commit -q -m "Solver bench (run ${{ github.run_id }})"
+          git push origin "solver-bench-results-${{ github.run_id }}"

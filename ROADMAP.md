@@ -125,7 +125,7 @@ the game.*
 **What it may claim** (see [docs/methods.md](docs/methods.md#what-proven-means)):
 Tier A (fidelity) for Chapter 1, and Tier B (local optimality) for the
 whole chapter: W = 12, W = 16 and all 18 room transitions on the current
-model (bar 4 timeouts). That is already a result: the
+model (bar 3 timeouts). That is already a result: the
 human world record has no local slack the solver can find. Add N frames
 saved in the game once step 2 delivers them. **What it must not claim**:
 optimality of a room or a run (Tier C/D), or any number that has not been
@@ -181,7 +181,7 @@ game files can't be included. Say so and document `game/README.md`.
 - **On the CV**, the strongest true lines: *built a frame-exact model of
   Celeste's physics in C, validated against the real game to the subpixel;
   used CBMC/SAT to certify local optimality of the human world-record TAS
-  (3,961 of 3,980 12- and 16-frame windows and all 18 room transitions
+  (3,962 of 3,980 12- and 16-frame windows and all 18 room transitions
   proven on the current model; a EuroHPC Leonardo campaign of ~2,300
   core-hours before it); found N
   frames the record missed, verified in the game*. N and "verified" only

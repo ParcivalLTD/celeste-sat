@@ -1,0 +1,12 @@
+{
+ "room": "lvl_5",
+ "k": 114,
+ "width": 16,
+ "timeout": 19000,
+ "solver": "minisat",
+ "minisat_seconds": 7510,
+ "answer": "no",
+ "result": "no",
+ "seconds": 5452,
+ "max_gb": 9.7
+}

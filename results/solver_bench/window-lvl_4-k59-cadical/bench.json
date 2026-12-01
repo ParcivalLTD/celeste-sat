@@ -1,0 +1,12 @@
+{
+ "room": "lvl_4",
+ "k": 59,
+ "width": 16,
+ "timeout": 19000,
+ "solver": "cadical",
+ "minisat_seconds": 3188,
+ "answer": "no",
+ "result": "no",
+ "seconds": 8793,
+ "max_gb": 9.9
+}

@@ -1,0 +1,3 @@
+route leaves 1a_lvl_8b on frame 99; 1 windows of 16 free frames (K = 52..52), 1 at a time
+  frames  53.. 69 in 16: no (6629s)
+1 windows proven, 0 timed out, 0 faster routes (results in /home/runner/work/celeste-sat/celeste-sat/build/bench/lvl_8b_52/windows.json)

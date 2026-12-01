@@ -1,0 +1,99 @@
+{
+ "width": 16,
+ "timeout": 19000,
+ "solvers": [
+  "minisat",
+  "cadical"
+ ],
+ "windows": [
+  {
+   "room": "lvl_6c",
+   "k": 65,
+   "minisat_seconds": 1101,
+   "answer": "no"
+  },
+  {
+   "room": "lvl_7",
+   "k": 0,
+   "minisat_seconds": 2264,
+   "answer": "no"
+  },
+  {
+   "room": "lvl_4",
+   "k": 59,
+   "minisat_seconds": 3188,
+   "answer": "no"
+  },
+  {
+   "room": "lvl_8b",
+   "k": 52,
+   "minisat_seconds": 4802,
+   "answer": "no"
+  },
+  {
+   "room": "lvl_4",
+   "k": 40,
+   "minisat_seconds": 6275,
+   "answer": "no"
+  },
+  {
+   "room": "lvl_5",
+   "k": 114,
+   "minisat_seconds": 7510,
+   "answer": "no"
+  },
+  {
+   "room": "lvl_8b",
+   "k": 68,
+   "minisat_seconds": 9562,
+   "answer": "no"
+  },
+  {
+   "room": "lvl_6b",
+   "k": 68,
+   "minisat_seconds": 11203,
+   "answer": "no"
+  },
+  {
+   "room": "lvl_8b",
+   "k": 71,
+   "minisat_seconds": 14057,
+   "answer": "no"
+  },
+  {
+   "room": "lvl_6a",
+   "k": 140,
+   "minisat_seconds": 2313,
+   "answer": "yes"
+  },
+  {
+   "room": "lvl_9",
+   "k": 71,
+   "minisat_seconds": 19001,
+   "answer": "timeout"
+  },
+  {
+   "room": "lvl_6b",
+   "k": 37,
+   "minisat_seconds": 19000,
+   "answer": "timeout"
+  }
+ ],
+ "rejoin": [
+  {
+   "room": "lvl_12",
+   "k": 126,
+   "width": 16,
+   "rejoin": 20,
+   "solver": "cadical"
+  },
+  {
+   "room": "lvl_9b",
+   "k": 53,
+   "width": 16,
+   "rejoin": 20,
+   "solver": "cadical"
+  }
+ ],
+ "rejoin_timeout": 18000
+}

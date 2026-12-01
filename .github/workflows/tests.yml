@@ -14,7 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install gcc and CBMC
-        run: sudo apt-get update && sudo apt-get install -y gcc cbmc
+        run: |  # the apt mirrors fail now and then (exit 100): try three times
+          for _ in 1 2 3; do sudo apt-get update && sudo apt-get install -y gcc cbmc && exit 0; sleep 60; done; exit 1
       - name: Lint (pyflakes rules)
         run: pipx run ruff check --select F,E9 celeste_sat tools tests experiments hpc
       - name: Run the test suite
