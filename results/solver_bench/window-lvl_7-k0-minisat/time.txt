@@ -1,0 +1,23 @@
+	Command being timed: "python3 tools/windows.py rooms/vanilla/1a_lvl_7.txt build/chain_tas/lvl_7/route.tas --start build/chain_tas/entry_lvl_7.h --width 16 --from 0 --to 0 --jobs 1 --timeout 19000 --out build/bench/lvl_7_0"
+	User time (seconds): 1722.65
+	System time (seconds): 3.43
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 28:48.96
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 6025296
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 379
+	Minor (reclaiming a frame) page faults: 1855149
+	Voluntary context switches: 7674
+	Involuntary context switches: 13612
+	Swaps: 0
+	File system inputs: 64984
+	File system outputs: 1984
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

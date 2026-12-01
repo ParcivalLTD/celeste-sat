@@ -321,14 +321,14 @@ never got an answer on Leonardo:
    endings (`lvl_3b` K = 80, `lvl_6a` K = 139-143, `lvl_9b` K = 53, `lvl_12`
    K = 126-129), each leaving its room early in a different state. Of the
    133 never finished, 131 are proven and 2 timed out again (`lvl_6b` K = 37,
-   `lvl_9` K = 71). Three of Leonardo's four timeouts (`lvl_12a` K = 119-121)
+   `lvl_9` K = 71; K = 37 has since been proven, see the solver bench below). Three of Leonardo's four timeouts (`lvl_12a` K = 119-121)
    are now proven; the fourth (`lvl_5` K = 52) is one the filter cleared.
 
 | W = 16, 1,952 windows | Leonardo (model of 9e3dd4f) | current model |
 |---|---|---|
-| proven ("no") | 1,804 | **1,938** |
+| proven ("no") | 1,804 | **1,938** (1,939 since the solver bench below) |
 | faster ending ("yes") | 11 | 11 |
-| timeout | 4 | 3 |
+| timeout | 4 | 3 (2 since the solver bench) |
 | no answer (task hit the time limit) | 133 | 0 |
 
 The **18 room transitions** were run again in full rather than filtered:
@@ -347,6 +347,48 @@ can be done a frame faster and reach the same state, and no room change can
 be made sooner, bar 4 windows that timed out (W = 12: 1; W = 16: 3); the
 exceptions are the 4 + 11 faster endings, which leave their room in a
 different state.
+
+### A faster SAT solver? CaDiCaL against MiniSat (2026-12-01)
+
+CBMC solves with its built-in MiniSat. `celeste_sat/cbmc.py` can now hand
+the formula to any DIMACS solver on the PATH instead (`CBMC_SAT_SOLVER=cadical`
+adds `--external-sat-solver cadical`), and `.github/workflows/solver-bench.yml`
+ran 12 of the W = 16 windows above, picked across the spread of their
+MiniSat times, once with each: Ubuntu's CaDiCaL 1.7.4 and MiniSat again, same
+runners, same masks (`hpc/solver_bench.json`; run 46609821150, results in
+`results/solver_bench/`). Building a newer CaDiCaL or Kissat from source was
+not possible in this session.
+
+| window | MiniSat before | MiniSat now | CaDiCaL | CaDiCaL / MiniSat now |
+|---|---|---|---|---|
+| `lvl_6c` K = 65 | no, 1,101 s | no, 1,188 s, 5.6 GB | no, 1,786 s, 8.0 GB | 1.50 |
+| `lvl_7` K = 0 | no, 2,264 s | no, 1,726 s, 5.7 GB | no, 3,209 s, 8.1 GB | 1.86 |
+| `lvl_6a` K = 140 | yes, 2,313 s | yes, 2,153 s, 4.3 GB | yes, 3,454 s, 6.1 GB | 1.60 |
+| `lvl_4` K = 59 | no, 3,188 s | no, 3,405 s, 7.1 GB | no, 8,793 s, 9.9 GB | 2.58 |
+| `lvl_8b` K = 52 | no, 4,802 s | no, 3,319 s, 7.6 GB | no, 6,629 s, 10.7 GB | 2.00 |
+| `lvl_4` K = 40 | no, 6,275 s | no, 5,872 s, 6.9 GB | no, 6,517 s, 9.7 GB | 1.11 |
+| `lvl_5` K = 114 | no, 7,510 s | no, 5,452 s, 9.7 GB | out of memory | - |
+| `lvl_8b` K = 68 | no, 9,562 s | no, 7,357 s, 7.7 GB | no, 8,635 s, 10.8 GB | 1.17 |
+| `lvl_6b` K = 68 | no, 11,203 s | no, 12,759 s, 8.8 GB | out of memory | - |
+| `lvl_8b` K = 71 | no, 14,057 s | runner lost | no, 10,358 s, 10.8 GB | (0.74 of before) |
+| `lvl_6b` K = 37 | timeout, 19,000 s | **no, 17,291 s, 9.3 GB** | **no, 13,183 s, 12.4 GB** | 0.76 |
+| `lvl_9` K = 71 | timeout, 19,000 s | timeout, 19,000 s | timeout, 19,000 s | - |
+
+CaDiCaL is not the faster solver here: on the easy and middling windows it
+takes 1.1 to 2.6 times as long, and it needs about 1.4 times the memory
+(CBMC keeps its formula while the external solver loads the written copy),
+which put 2 of the 12 out of the 16 GB runners within minutes. Only on the
+two hardest it was ahead. MiniSat itself varies by about 30 % from runner to
+runner. One window is closed: **`lvl_6b` K = 37 is proven ("no") by both
+solvers**, so W = 16 now stands at 1,939 proven, 11 faster endings and 2
+timeouts, and the two widths together at 3,962 of 3,980 proven. `lvl_9`
+K = 71 timed out again with both.
+
+The record hunt's two timeouts were run with CaDiCaL too. The `lvl_12`
+K = 126 one ran out of memory after 70 minutes. The `lvl_9b` K = 53 one
+answered no in 53 minutes, but finding the ending again with CaDiCaL gave a
+different one (leaving on frame 70, 3 frames early, so M = 18), not the
+69-frame ending MiniSat timed out on, so that query stays open.
 
 ## Looking for a faster TAS: the record hunt (2026-11-30)
 

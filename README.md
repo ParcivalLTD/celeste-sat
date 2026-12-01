@@ -44,9 +44,9 @@ SAT: can she leave by frame 17? (9 free frames) ... no -> 18 is optimal (224s)
   Those proofs predate the tiles the game keeps outside each room, so every
   window the outside tiles could affect, and every transition, was proven
   again on the current model, on GitHub Actions. **12 frames: 2,023 of
-  2,028 proven; 16 frames: 1,938 of 1,952 proven; all 36 transition checks
+  2,028 proven; 16 frames: 1,939 of 1,952 proven; all 36 transition checks
   proven.** The rest are 15 faster room *endings* that leave in a different
-  state and break the next room, and 4 timeouts
+  state and break the next room, and 3 timeouts
   ([12 frames](docs/results.md#the-w--12-certificate-against-the-tiles-outside-the-rooms-2026-10-19),
   [16 frames and the transitions](docs/results.md#w--16-and-the-18-room-transitions-on-the-current-model-2026-11-28-to-11-29)).
   The frames left are in the seams between rooms.

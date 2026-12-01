@@ -1,0 +1,3 @@
+route leaves 1a_lvl_6a on frame 161; 1 windows of 16 free frames (K = 140..140), 1 at a time
+  frames 141..157 in 16: YES (3454s): leaves on frame 156 instead of 161 [different exit state] -> /home/runner/work/celeste-sat/celeste-sat/build/bench/lvl_6a_140/win_140_better.tas
+0 windows proven, 0 timed out, 1 faster routes (results in /home/runner/work/celeste-sat/celeste-sat/build/bench/lvl_6a_140/windows.json)
