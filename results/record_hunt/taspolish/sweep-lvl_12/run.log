@@ -1,0 +1,54 @@
+$ python3 tools/solve.py /home/runner/work/celeste-sat/celeste-sat/rooms/vanilla/1a_lvl_12.txt --beam-width 100000 --polish --no-sat --out /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_12 --start /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/entry_lvl_12.h --tas /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/lvl_12/route.tas
+upper bound: 147 frames (/home/runner/work/celeste-sat/celeste-sat/build/chain_tas/lvl_12/route.tas)
+polish: beam restarted after frame 132: 143 frames (0s)
+polish: beam restarted after frame 128: 143 frames (0s)
+polish: beam restarted after frame 118: 142 frames (1s)
+polish: beam restarted after frame 127: 142 frames (0s)
+polish: beam restarted after frame 117: 140 frames (1s)
+polish: beam restarted after frame 125: 140 frames (0s)
+polish: beam restarted after frame 115: 140 frames (1s)
+polish: beam restarted after frame 105: 141 frames (3s)
+polish: beam restarted after frame 95: 141 frames (3s)
+polish: beam restarted after frame 85: 141 frames (3s)
+polish: beam restarted after frame 75: 141 frames (6s)
+polish: beam restarted after frame 65: 173 frames (14s)
+polish: beam restarted after frame 55: 170 frames (17s)
+polish: beam restarted after frame 45: 178 frames (65s)
+polish: beam restarted after frame 35: 177 frames (66s)
+polish: beam restarted after frame 25: 170 frames (159s)
+polish: beam restarted after frame 15: 170 frames (177s)
+polish: beam restarted after frame 5: 172 frames (185s)
+
+no SAT run
+route: /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_12/best.tas
+# room 1a_lvl_12: exits on frame 140
+# no SAT run
+   1,J
+   5,R,J
+   1,J
+   4,R,J
+  10,Z
+   1,J
+   1,R,J
+   4,J
+   2
+   4,R,X
+  10,R,U
+   1,J,G
+   3
+  15,R
+   7,R,D
+   8,R
+   1,R,J,G
+   1,R,K,G
+  31,R,K
+   1,R,J
+   4,J
+   4,R,J
+   4,X
+   1,R,D
+   1,J
+   1,R
+  14,R,J
+
+

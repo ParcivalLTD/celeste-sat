@@ -1,0 +1,25 @@
+{
+ "mode": "candidate",
+ "room": "lvl_9b",
+ "k": 53,
+ "width": 16,
+ "next": "lvl_10a",
+ "beam": 150000,
+ "tas_exit": 73,
+ "new_exit": 69,
+ "saved": 4,
+ "next_tas_frames": 204,
+ "limit": 207,
+ "tas_inputs_next": null,
+ "entry": {
+  "x": 140,
+  "y": 219
+ },
+ "exit_speed": [
+  0.0,
+  -115.0
+ ],
+ "beam_next": 218,
+ "beats": false,
+ "chapter": {}
+}

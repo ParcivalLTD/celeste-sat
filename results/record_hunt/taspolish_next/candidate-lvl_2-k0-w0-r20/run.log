@@ -1,0 +1,1 @@
+rejoin lvl_3: the TAS's state after 17 frames, within 20: {'M': 17, 'width': 20, 'found': False, 'seconds': 779, 'ignored': ['onGround', 'wallSlideTimer', 'stamina', 'jumpGraceTimer', 'dashRefillCooldown', 'dashAttack', 'maxFall', 'autoJump', 'moveX', 'dashDir']}

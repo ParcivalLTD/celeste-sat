@@ -3,7 +3,7 @@
 record_hunt.py -- look for a faster community TAS where the window proofs leave room:
 at the seams between rooms.
 
-    python3 hpc/record_hunt.py sweep ROOM --out DIR [--beam 100000]
+    python3 hpc/record_hunt.py sweep ROOM --out DIR [--beam 100000] [--from-tas]
     python3 hpc/record_hunt.py candidate ROOM K W --out DIR [--beam 200000] [--timeout 10800]
                                [--rejoin 16] [--rejoin-timeout 14400] [--ending ROUTE.tas]
 
@@ -74,11 +74,16 @@ def entry_of(room):
     return e if os.path.exists(e) else None
 
 
-def solve(room_txt, start, beam, work, log):
-    """tools/solve.py --polish --no-sat from `start`; -> (frames or None, best.tas or None)"""
+def solve(room_txt, start, beam, work, log, tas=None):
+    """tools/solve.py --polish --no-sat from `start`; -> (frames or None, best.tas or None).
+    With `tas`, the polish starts from that route instead of the beam's own: the beam is
+    restarted after frame K of it for K = its length - 15, - 25, ..., so every tail of 15
+    frames or more is searched again from the route's own state."""
     cmd = ["python3", "tools/solve.py", room_txt, "--beam-width", str(beam), "--polish", "--no-sat", "--out", work]
     if start:
         cmd += ["--start", start]
+    if tas:
+        cmd += ["--tas", tas]
     run(cmd, log)
     res = os.path.join(work, "result.json")
     if not os.path.exists(res):
@@ -151,13 +156,16 @@ def rejoin(nxt, entry, s, w, timeout, work, log):
 def sweep(a):
     log = os.path.join(a.out, "run.log")
     work = os.path.join(BUILD, "record_hunt", f"sweep_{a.room}")
-    frames, best = solve(room_file(a.room), entry_of(a.room), a.beam, work, log)
+    frames, best = solve(room_file(a.room), entry_of(a.room), a.beam, work, log,
+                         tas=tas_route(a.room) if a.from_tas else None)
     tas = len(read_tas(tas_route(a.room)))
-    r = dict(mode="sweep", room=a.room, beam=a.beam, tas_frames=tas, beam_frames=frames,
+    r = dict(mode="sweep", room=a.room, beam=a.beam, from_tas=a.from_tas, tas_frames=tas, beam_frames=frames,
              behind=None if frames is None else frames - tas)
     if best:
         shutil.copy(best, os.path.join(a.out, f"{a.room}_beam.tas"))
-    return r, (f"{a.room}: beam {frames} vs TAS {tas}" + ("" if frames is None else f" ({frames - tas:+d})"))
+    what = "the TAS polished by the beam" if a.from_tas else "beam"
+    return r, (f"{a.room}: {what} {frames} vs TAS {tas}" + ("" if frames is None else f" ({frames - tas:+d})")
+               + (" -> FASTER ROOM: check it with candidate --ending" if frames is not None and frames < tas else ""))
 
 
 def candidate(a):
@@ -254,6 +262,8 @@ def main():
     s = sub.add_parser("sweep")
     s.add_argument("room")
     s.add_argument("--beam", type=int, default=100000)
+    s.add_argument("--from-tas", action="store_true",
+                   help="polish the TAS's own route (restart the beam after its frame K) instead of the beam's")
     s.add_argument("--out", required=True)
     c = sub.add_parser("candidate")
     c.add_argument("room")

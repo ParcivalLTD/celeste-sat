@@ -1,0 +1,73 @@
+$ python3 tools/solve.py /home/runner/work/celeste-sat/celeste-sat/rooms/vanilla/1a_lvl_10a.txt --beam-width 100000 --polish --no-sat --out /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_10a --start /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/entry_lvl_10a.h --tas /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/lvl_10a/route.tas
+upper bound: 204 frames (/home/runner/work/celeste-sat/celeste-sat/build/chain_tas/lvl_10a/route.tas)
+polish: beam restarted after frame 189: 204 frames (0s)
+polish: beam restarted after frame 179: 204 frames (0s)
+polish: beam restarted after frame 169: 204 frames (5s)
+polish: beam restarted after frame 159: 208 frames (7s)
+polish: beam restarted after frame 149: 209 frames (9s)
+polish: beam restarted after frame 139: 212 frames (14s)
+polish: beam restarted after frame 129: 205 frames (47s)
+polish: beam restarted after frame 119: 207 frames (63s)
+polish: beam restarted after frame 109: 207 frames (80s)
+polish: beam restarted after frame 99: 208 frames (86s)
+polish: beam restarted after frame 89: 211 frames (115s)
+polish: beam restarted after frame 79: 214 frames (124s)
+polish: beam restarted after frame 69: 212 frames (131s)
+polish: beam restarted after frame 59: 216 frames (149s)
+polish: beam restarted after frame 49: 220 frames (157s)
+polish: beam restarted after frame 39: 218 frames (171s)
+polish: beam restarted after frame 29: 218 frames (183s)
+polish: beam restarted after frame 19: 217 frames (195s)
+polish: beam restarted after frame 9: 214 frames (193s)
+
+no SAT run
+route: /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_10a/best.tas
+# room 1a_lvl_10a: exits on frame 204
+# no SAT run
+   1,J
+   3,R
+   1,R,J,G
+   9,R
+   6,R,J
+   1,J
+   3,R,J
+   5,R
+   4,Z
+  10,U
+   1,J
+   9,R,J
+   3
+   5,R,J
+   6,R
+  10,Z
+   3,L,J
+   2,J
+   1,L,J
+   1,L
+   4,L,J
+   1,L
+   1,L,J,G
+   9,L,J
+   4,L,X
+  11,L,D
+   1,D
+  14,L,D
+   2
+   5,L
+   1
+   1,L
+   4,Z
+  10,U
+   1,J
+   2,L,J
+   1,J
+   3,L,J
+   2,J
+   1,K
+   7
+   3,J
+   4,X
+  12,U
+  16,J
+
+

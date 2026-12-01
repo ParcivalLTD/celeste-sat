@@ -1,0 +1,1 @@
+rejoin lvl_6b: the TAS's state after 11 frames, within 20: {'M': 11, 'width': 20, 'found': False, 'seconds': 11709, 'ignored': ['onGround', 'wallSlideTimer', 'stamina', 'jumpGraceTimer', 'dashCooldown', 'dashRefillCooldown', 'wallBoost', 'maxFall', 'autoJump', 'moveX']}

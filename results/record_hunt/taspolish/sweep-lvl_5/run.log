@@ -1,0 +1,65 @@
+$ python3 tools/solve.py /home/runner/work/celeste-sat/celeste-sat/rooms/vanilla/1a_lvl_5.txt --beam-width 100000 --polish --no-sat --out /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_5 --start /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/entry_lvl_5.h --tas /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/lvl_5/route.tas
+upper bound: 139 frames (/home/runner/work/celeste-sat/celeste-sat/build/chain_tas/lvl_5/route.tas)
+polish: beam restarted after frame 124: 139 frames (0s)
+polish: beam restarted after frame 114: 136 frames (1s)
+polish: beam restarted after frame 121: 136 frames (0s)
+polish: beam restarted after frame 111: 134 frames (0s)
+polish: beam restarted after frame 119: 134 frames (0s)
+polish: beam restarted after frame 109: 134 frames (1s)
+polish: beam restarted after frame 99: 132 frames (2s)
+polish: beam restarted after frame 117: 132 frames (0s)
+polish: beam restarted after frame 107: 132 frames (1s)
+polish: beam restarted after frame 97: 132 frames (3s)
+polish: beam restarted after frame 87: 133 frames (9s)
+polish: beam restarted after frame 77: 134 frames (25s)
+polish: beam restarted after frame 67: 134 frames (35s)
+polish: beam restarted after frame 57: 138 frames (46s)
+polish: beam restarted after frame 47: 141 frames (60s)
+polish: beam restarted after frame 37: 143 frames (72s)
+polish: beam restarted after frame 27: 141 frames (78s)
+polish: beam restarted after frame 17: 144 frames (89s)
+polish: beam restarted after frame 7: 147 frames (96s)
+
+no SAT run
+route: /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_5/best.tas
+# room 1a_lvl_5: exits on frame 132
+# no SAT run
+   1,L
+   1,R
+   1
+   1,R,J,G
+   1,R,K,G
+   4,R,K
+   2,R
+  13,X
+   1,L,J
+   1
+   4,X
+   9,R
+   6,L,J
+   1,J
+   1,L,J
+   1,L
+   4,Z
+   1,R
+   1,J
+   1
+   3,R
+   1,R,D,J
+   1,R,K,G
+   7,R,K
+   1,K
+   1,R,J,G
+   2,R,J
+   2,R
+   1,R,J,G
+   8,R
+   1
+   5,R,J
+  13,R
+   2
+   4,L,X
+  10,U
+  15,J
+
+

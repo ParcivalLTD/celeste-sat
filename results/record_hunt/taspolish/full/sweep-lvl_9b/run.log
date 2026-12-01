@@ -1,0 +1,34 @@
+$ python3 tools/solve.py /home/runner/work/celeste-sat/celeste-sat/rooms/vanilla/1a_lvl_9b.txt --beam-width 100000 --polish --no-sat --out /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_9b --start /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/entry_lvl_9b.h
+beam: exit on frame 72 -> /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_9b/beam.tas (30.9s)
+upper bound: 72 frames (beam search)
+polish: beam restarted after frame 57: 72 frames (0s)
+polish: beam restarted after frame 47: 72 frames (0s)
+polish: beam restarted after frame 37: 72 frames (4s)
+polish: beam restarted after frame 27: 71 frames (4s)
+polish: beam restarted after frame 56: 71 frames (0s)
+polish: beam restarted after frame 46: 71 frames (1s)
+polish: beam restarted after frame 36: 72 frames (4s)
+polish: beam restarted after frame 26: 71 frames (4s)
+polish: beam restarted after frame 16: 72 frames (8s)
+polish: beam restarted after frame 6: 76 frames (31s)
+
+no SAT run
+route: /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_9b/best.tas
+# room 1a_lvl_9b: exits on frame 71
+# no SAT run
+   1
+   1,R
+   2,R,J
+   1,J
+  11,R,J
+   4,X
+  11,R,U
+   7,L
+   1
+   1,L
+   3,R,J
+   4,X
+  13,U
+  11,J
+
+

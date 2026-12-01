@@ -1,0 +1,6 @@
+$ python3 tools/windows.py /home/runner/work/celeste-sat/celeste-sat/rooms/vanilla/1a_lvl_6a.txt /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/lvl_6a/route.tas --width 16 --from 140 --to 140 --jobs 1 --timeout 10800 --out /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_6a_k140_w16/win --start /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/entry_lvl_6a.h
+route leaves 1a_lvl_6a on frame 161; 1 windows of 16 free frames (K = 140..140), 1 at a time
+  frames 141..157 in 16: YES (2698s): leaves on frame 156 instead of 161 [different exit state] -> /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_6a_k140_w16/win/win_140_better.tas
+0 windows proven, 0 timed out, 1 faster routes (results in /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_6a_k140_w16/win/windows.json)
+
+rejoin lvl_6b: the TAS's state after 12 frames, within 16: {'M': 12, 'width': 16, 'found': False, 'seconds': 5562, 'ignored': ['onGround', 'wallSlideTimer', 'stamina', 'jumpGraceTimer', 'dashCooldown', 'dashRefillCooldown', 'maxFall', 'autoJump', 'moveX']}

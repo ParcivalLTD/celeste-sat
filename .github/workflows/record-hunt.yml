@@ -2,7 +2,9 @@
 # leave room for a faster community TAS. Two kinds of job, set in
 # hpc/record_hunt.json:
 #   "sweep":      rooms to run the beam search on from the TAS's own entry, to see
-#                 how close it gets to the TAS ("rooms": [...] or "all"; "beam")
+#                 how close it gets to the TAS ("rooms": [...] or "all"; "beam");
+#                 "from_tas": true polishes the TAS's own route instead, which
+#                 searches every tail of 15 frames or more for a faster way out
 #   "candidates": faster room endings ({"room", "k", "width"}) whose next room is
 #                 checked anew from where they leave: the rejoin query for each of
 #                 "rejoin" (free frames, a list; [] skips it; "rejoin_timeout"),
@@ -42,12 +44,12 @@ jobs:
           sw = cfg.get("sweep", {})
           rooms = CH1_ORDER if sw.get("rooms") == "all" else sw.get("rooms", [])
           beam = sw.get("beam", 100000)
-          sweep = [dict(room=r, beam=beam) for r in rooms]
+          sweep = [dict(room=r, beam=beam, from_tas=bool(sw.get("from_tas"))) for r in rooms]
           cand = [dict(room=c["room"], k=c["k"], width=c["width"], beam=cfg.get("beam", 200000),
                        timeout=cfg.get("timeout", 10800), rejoin=rj,
                        rejoin_timeout=cfg.get("rejoin_timeout", 14400), ending=c.get("ending", ""))
                   for c in cfg.get("candidates", []) for rj in (c.get("rejoin", cfg.get("rejoin", [16])) or [0])]
-          print("sweep=" + json.dumps({"include": sweep or [dict(room="none", beam=0)]}))
+          print("sweep=" + json.dumps({"include": sweep or [dict(room="none", beam=0, from_tas=False)]}))
           print("candidates=" + json.dumps({"include": cand or [dict(room="none", k=0, width=0, beam=0, timeout=0,
                                                                      rejoin=0, rejoin_timeout=0, ending="")]}))
           EOF
@@ -75,7 +77,8 @@ jobs:
         if: matrix.room != 'none'
         shell: bash
         run: |
-          line=$(python3 hpc/record_hunt.py sweep ${{ matrix.room }} --beam ${{ matrix.beam }} --out out | tail -1)
+          line=$(python3 hpc/record_hunt.py sweep ${{ matrix.room }} --beam ${{ matrix.beam }} \
+            ${{ matrix.from_tas && '--from-tas' || '' }} --out out | tail -1)
           echo "$line"
           echo "::notice title=sweep ${{ matrix.room }}::$line"
       - uses: actions/upload-artifact@v4
