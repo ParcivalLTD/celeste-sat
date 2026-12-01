@@ -1,6 +1,6 @@
 % celeste-sat technical report -- DRAFT.
 % Build: cd docs/report && pdflatex report && bibtex report && pdflatex report && pdflatex report
-% The Chapter 1 numbers are from results/certificates/lvl_1_w8.json; the re-checks on the current model from docs/results.md, results/edge_rerun/ and results/crossings/.
+% The Chapter 1 numbers are from results/certificates/lvl_1_w8.json; the re-checks on the current model from docs/results.md, results/edge_rerun/ and results/crossings/; the seams from results/record_hunt/.
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage{booktabs}
@@ -37,9 +37,11 @@ windows of 16 frames were cut off by the time limit), 3,899 of them were proven
 impossible to shorten to the same state, and all 36 queries around the 18 room
 transitions were proven. Those proofs predate a fix to the model (the tiles the
 game keeps outside each room). Re-checked on the current model, 2,023 of the
-2,028 windows of 12 frames and 1,938 of the 1,952 of 16 frames are proven
-(the rest are 15 faster room endings in a different state and 4 timeouts), and
-all 36 transition queries are proven again. To remove the SAT solver from the trusted base, we
+2,028 windows of 12 frames and 1,939 of the 1,952 of 16 frames are proven
+(the rest are 15 faster room endings in a different state and 3 timeouts), and
+all 36 transition queries are proven again. None of the 15 faster endings, nor 10 faster room
+exits found by a beam search (up to 10 frames early), can rejoin the TAS early enough in the next
+room to keep its saving: 39 of 42 such queries are proven and 3 time out. To remove the SAT solver from the trusted base, we
 re-solve windows with CaDiCaL, emit DRAT proofs, and check them with
 drat-trim. What remains trusted is the translation of the harness to CNF and the model itself.
 \end{abstract}
@@ -144,7 +146,9 @@ proven again on the current model, one per GitHub Actions job (about 1,060
 CPU-hours of CBMC, median 38 minutes, at most 9.8\,GB per query): 1,123
 \emph{no}, 11 \emph{yes} (exactly Leonardo's 11 faster endings) and 2
 timeouts at 19,000\,s. With the 816 windows the filter clears, 1,938 windows
-are proven on the current model, 11 are faster endings and 3 timed out
+are proven on the current model, 11 are faster endings and 3 timed out; a
+later run proved one of those, \code{lvl\_6b} $K{=}37$, with both MiniSat and
+CaDiCaL (in 4.8 and 3.7 hours), leaving 1,939 and 2
 (Table~\ref{tab:current}). All 36 crossing queries were run again in full and
 proven; three of them took longer than a job's 5\,h\,50\,min one query at a
 time and were split by the frame on which she leaves the first room. Only
@@ -159,9 +163,9 @@ the $W{=}18$ windows of \code{lvl\_1} have not been re-checked.
 $W$ & windows & proven & timeout & ``faster'' \\
 \midrule
 12 & 2,028 & 2,023 & 1 & 4 \\
-16 & 1,952 & 1,938 & 3 & 11 \\
+16 & 1,952 & 1,939 & 2 & 11 \\
 \midrule
-total & 3,980 & 3,961 & 4 & 15 \\
+total & 3,980 & 3,962 & 3 & 15 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -179,6 +183,47 @@ $W$, rooms & windows & run & proven & timeout & ``faster'' \\
 18, \code{lvl\_1} & 73 & 73 & 73 & 0 & 0 \\
 \midrule
 total & 4,053 & 3,920 & 3,899 & 6 & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The seams.} A faster ending saves $s$ frames but leaves the room in
+a different state, so it pays off only if the next room, entered from there,
+can be finished within the TAS's frames there plus $s - 1$. The beam search
+cannot answer this: run from the TAS's own entry into each room (beam width
+100,000), it is 4 to 91 frames behind the TAS in 17 of the 19 rooms, finds no
+route in one, and beats the TAS only in \code{lvl\_9b} (71 frames instead of
+73), with yet another faster ending. A sharper question is one CBMC query: from
+the new entry, can she be in the TAS's exact state $M$ frames into the next
+room within $M + s - 1$ frames ($W = M + s - 1$ free frames, the same harness
+and field mask as the windows)? A \emph{yes} would be a faster chapter, since
+the rest of the TAS then plays unchanged; a \emph{no} rules out every rejoin by
+frame $M$. The transition queries do not cover this, as they free only the last
+10 frames of the first room. For all 15 faster endings and the beam's
+\code{lvl\_9b} route, Table~\ref{tab:rejoin}: at $W{=}16$ all 16 are
+\emph{no} ($M = 12$ to 15); at $W{=}20$, 6 of 8 are \emph{no} ($M = 16$ to 19)
+and 2 time out after 4 hours. Restarting the beam from the TAS's own
+states instead (after frame $K$ of the TAS, for $K$ down to 5) matches the TAS
+in 10 rooms and leaves 9 others 1 to 10 frames early (\code{lvl\_6a} in 151
+frames instead of 161), every one in a different state: the next room's TAS
+inputs fail each time, and the rejoin query is \emph{no} for all 9 at
+$W{=}16$ ($M = 7$ to 16) and for 8 at $W{=}20$, with 1 timeout. No faster
+exit rejoins the TAS.
+
+\begin{table}[t]
+\centering
+\caption{Rejoining the TAS in the next room after a faster ending}
+\label{tab:rejoin}
+\begin{tabular}{@{}lrrcc@{}}
+\toprule
+ending & $s$ & next room & $W{=}16$ & $W{=}20$ \\
+\midrule
+\code{lvl\_3b} (2 endings) & 2 & \code{lvl\_5} & no & no \\
+\code{lvl\_6a} (5 endings) & 2--5 & \code{lvl\_6b} & no & no (2 run) \\
+\code{lvl\_9b} $K{=}53$ & 4 & \code{lvl\_10a} & no & timeout \\
+\code{lvl\_9b}, beam route & 2 & \code{lvl\_10a} & no & no \\
+\code{lvl\_12} (7 endings) & 2--5 & \code{lvl\_12a} & no & 1 no, 1 timeout \\
+TAS polish (9 rooms) & 1--10 & next & no & 8 no, 1 timeout \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -226,7 +271,11 @@ the encoding is the next thing to check.
 
 Two problems are open. The \emph{seams} between rooms: faster endings that
 leave a room in a different state might pay off if the next room is
-re-routed, which local windows cannot see. And \emph{dominance between
+re-routed. Rejoining the TAS within its first 7 to 20 frames (depending on the ending) is ruled out
+(Table~\ref{tab:rejoin}), but a re-route that meets the TAS later, or never,
+is not; finding one needs a room search as good as the TAS's routing. The
+beam search is far from it from scratch, though restarted from the TAS's own
+states it matches or beats the TAS in every room. And \emph{dominance between
 states}: a proof that a different state is no better than the TAS's
 (e.g.\ the same position with other subpixels) would turn ``no faster route to
 the same state'' into ``no faster route''. Room optimality needs lower bounds,
