@@ -9,7 +9,8 @@
 #                 checked anew from where they leave: the rejoin query for each of
 #                 "rejoin" (free frames, a list; [] skips it; "rejoin_timeout"),
 #                 then the beam ("beam"; 0 skips it); "timeout" is for finding
-#                 the ending again; "ending" (a route file in the repository)
+#                 the ending again; "graft" (a beam width; 0 skips it) runs the
+#                 TAS-guided search of the next room; "ending" (a route file in the repository)
 #                 takes a known ending instead (k and width are then labels only)
 # Push hpc/record_hunt.json to a branch named record-hunt-run-<anything> to start
 # a run. The results go to a branch named record-hunt-results-<run id>, under
@@ -47,11 +48,13 @@ jobs:
           sweep = [dict(room=r, beam=beam, from_tas=bool(sw.get("from_tas"))) for r in rooms]
           cand = [dict(room=c["room"], k=c["k"], width=c["width"], beam=cfg.get("beam", 200000),
                        timeout=cfg.get("timeout", 10800), rejoin=rj,
-                       rejoin_timeout=cfg.get("rejoin_timeout", 14400), ending=c.get("ending", ""))
+                       rejoin_timeout=cfg.get("rejoin_timeout", 14400), ending=c.get("ending", ""),
+                       graft=cfg.get("graft", 0))
                   for c in cfg.get("candidates", []) for rj in (c.get("rejoin", cfg.get("rejoin", [16])) or [0])]
           print("sweep=" + json.dumps({"include": sweep or [dict(room="none", beam=0, from_tas=False)]}))
           print("candidates=" + json.dumps({"include": cand or [dict(room="none", k=0, width=0, beam=0, timeout=0,
-                                                                     rejoin=0, rejoin_timeout=0, ending="")]}))
+                                                                     rejoin=0, rejoin_timeout=0, ending="",
+                                                                     graft=0)]}))
           EOF
 
   sweep:
@@ -118,7 +121,7 @@ jobs:
         run: |
           line=$(python3 hpc/record_hunt.py candidate ${{ matrix.room }} ${{ matrix.k }} ${{ matrix.width }} \
             --beam ${{ matrix.beam }} --timeout ${{ matrix.timeout }} \
-            --rejoin ${{ matrix.rejoin }} --rejoin-timeout ${{ matrix.rejoin_timeout }} \
+            --rejoin ${{ matrix.rejoin }} --rejoin-timeout ${{ matrix.rejoin_timeout }} --graft ${{ matrix.graft }} \
             ${{ matrix.ending && format('--ending {0}', matrix.ending) || '' }} --out out | tail -1)
           echo "$line"
           echo "::notice title=${{ matrix.room }} K=${{ matrix.k }} W=${{ matrix.width }} rejoin ${{ matrix.rejoin }}::$line"
@@ -160,18 +163,19 @@ jobs:
                   print(f"| {r['room']} | {r['tas_frames']} | {r['beam_frames']} | {r['behind'] if r['behind'] is not None else '-'} |")
               print()
           if ca:
-              print("| ending | saves | next room | TAS inputs there | rejoin the TAS | beam there | limit | chapter |\n"
-                    "|---|---|---|---|---|---|---|---|")
+              print("| ending | saves | next room | TAS inputs there | rejoin the TAS | TAS-guided search | beam there "
+                    "| limit | chapter |\n|---|---|---|---|---|---|---|---|---|")
               for r in ca:
                   if "saved" not in r:
-                      print(f"| {r['room']} K={r['k']} W={r['width']} | - | {r['next']} | - | - | - | - | {r.get('result', '')} |")
+                      print(f"| {r['room']} K={r['k']} W={r['width']} | - | {r['next']} | - | - | - | - | - | {r.get('result', '')} |")
                       continue
                   rj = r.get("rejoin")
                   rjt = ("-" if not rj else f"by frame {rj['M']} in {rj['width']}: "
                          + {True: f"yes, leaves on {rj.get('exit')}", False: "no", None: "timeout"}[rj["found"]])
                   ch = "; ".join(f"{k}: {v}" for k, v in r.get("chapter", {}).items()) or ("no route within the limit")
+                  gt = "-" if not r.get("graft") else f"{r['graft']['best']}"
                   print(f"| {r['room']} K={r['k']} W={r['width']} | {r['saved']} | {r['next']} | "
-                        f"{r['tas_inputs_next'] or 'fail'} | {rjt} | {r['beam_next']} | {r['limit']} | {ch} |")
+                        f"{r['tas_inputs_next'] or 'fail'} | {rjt} | {gt} | {r['beam_next']} | {r['limit']} | {ch} |")
           EOF
           git config user.name "record-hunt"
           git config user.email "actions@users.noreply.github.com"
