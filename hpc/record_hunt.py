@@ -5,7 +5,7 @@ at the seams between rooms.
 
     python3 hpc/record_hunt.py sweep ROOM --out DIR [--beam 100000] [--from-tas]
     python3 hpc/record_hunt.py candidate ROOM K W --out DIR [--beam 200000] [--timeout 10800]
-                               [--rejoin 16] [--rejoin-timeout 14400] [--ending ROUTE.tas]
+                               [--rejoin 16] [--rejoin-timeout 14400] [--ending ROUTE.tas] [--graft 100000]
 
 Run tests/chain_tas.py (or tests/chain_tas.py --no-map) first: both modes start
 from the states and per-room inputs it leaves in build/chain_tas/.
@@ -27,7 +27,11 @@ query, harness/window.c with the TAS's state as the target, W = M + s - 1 =
 --rejoin free frames)? A yes means the rest of the TAS works unchanged and the
 chapter is at least a frame faster; a no rules out every way to rejoin the TAS by
 frame M (and so by any earlier frame). Beam (weak, a different route through the
-whole room): tools/solve.py from that entry, if --beam is not 0. The ending saves s frames,
+whole room): tools/solve.py from that entry, if --beam is not 0. TAS-guided
+(--graft WIDTH): from that entry, play the next room's TAS inputs (as they
+are, shifted or delayed by a few frames) for f frames and let the beam finish
+the room, for f = 5, 10, ..., then polish the best route; every restart
+starts near the TAS's progress through the room. The ending saves s frames,
 so the next room may take at most (the TAS's frames there) + s - 1 for the two
 rooms together to be faster. If a route does, both rooms are spliced into the
 community TAS (tools/splice_tas.py chapter) and the whole chapter is replayed
@@ -49,7 +53,7 @@ sys.path.insert(0, ROOT)
 from celeste_sat.build import build, replay, sh  # noqa: E402
 from celeste_sat.community import CH1_ORDER  # noqa: E402
 from celeste_sat.paths import BUILD, VANILLA, exe  # noqa: E402
-from celeste_sat.tas import read_tas, write_tas  # noqa: E402
+from celeste_sat.tas import NOTHING, read_tas, write_tas  # noqa: E402
 from celeste_sat.transition import next_entry  # noqa: E402
 
 
@@ -153,6 +157,44 @@ def rejoin(nxt, entry, s, w, timeout, work, log):
     return out
 
 
+def graft(nxt, entry, s, beam, work, log, step=5):
+    """TAS-guided search through room `nxt` from `entry`: play the TAS's own inputs for the
+    room (as they are, without their first d frames, or after waiting -d frames) for f frames,
+    then let the beam (width `beam`) find the rest, for f = step, 2 step, ...; the best route
+    found is then polished. Unlike the beam from the entry alone, every restart starts near
+    the TAS's progress through the room. -> (summary dict, best route or None)"""
+    gb = os.path.join(work, "graft")
+    build(room_file(nxt), gb, entry)
+    tas_b = read_tas(tas_route(nxt))
+    u = len(tas_b)
+    shifts = sorted({-2, -1, 0, 1, 2, s // 2, s})
+    best, best_route, per_shift, restarts = None, None, {}, 0
+    out = os.path.join(gb, "graft_out.tas")
+    for d in shifts:
+        seed = tas_b[d:] if d >= 0 else [NOTHING] * (-d) + tas_b
+        sp = os.path.join(gb, f"seed_{d}.tas")
+        write_tas(sp, seed, [f"the TAS's inputs for {nxt}, shifted by {d}"])
+        for f in range(step, min(len(seed), u + s) - 4, step):
+            if os.path.exists(out):
+                os.remove(out)
+            sh([exe(gb, "beam"), "-k", str(beam), "-m", "4", "-r", "8", "-x", "-1", "-p", sp, "-n", str(f), out])
+            e = replay(gb, out) if os.path.exists(out) else None
+            restarts += 1
+            if e is not None and (per_shift.get(d) is None or e < per_shift[d]):
+                per_shift[d] = e
+            if e is not None and (best is None or e < best):
+                best, best_route = e, os.path.join(gb, "graft_best.tas")
+                shutil.copy(out, best_route)
+        with open(log, "a") as fh:
+            fh.write(f"graft {nxt}: TAS inputs shifted by {d}: best {per_shift.get(d)}\n")
+    polished = None
+    if best_route:
+        polished, pol = solve(room_file(nxt), entry, beam, os.path.join(work, "graft_polish"), log, tas=best_route)
+        if polished is not None and polished < best:
+            best, best_route = polished, pol
+    return dict(best=best, polished=polished, restarts=restarts, per_shift=per_shift, beam=beam), best_route
+
+
 def sweep(a):
     log = os.path.join(a.out, "run.log")
     work = os.path.join(BUILD, "record_hunt", f"sweep_{a.room}")
@@ -234,6 +276,15 @@ def candidate_from(a, r, room, nxt, work, ending, log):
             routes["beam"] = best
             shutil.copy(best, os.path.join(a.out, f"{nxt}_after_{room}_k{a.k}.tas"))
     r["beam_next"] = frames
+
+    # 4b. the TAS-guided search, from that entry
+    if a.graft:
+        g, groute = graft(nxt, entry, s, a.graft, work, log, step=max(5, u // 25))  # about 25 restarts per shift
+        r["graft"] = g
+        if groute:
+            shutil.copy(groute, os.path.join(a.out, f"{nxt}_guided_after_{room}_k{a.k}.tas"))
+            if g["best"] <= limit:
+                routes["guided"] = groute
     r["beats"] = bool(routes)
 
     # 5. the whole chapter, for any next-room route within the limit
@@ -249,8 +300,11 @@ def candidate_from(a, r, room, nxt, work, ending, log):
                + {True: f"YES (leaves on {rj.get('exit')})" if rj.get("exit") else "yes, " + rj.get("note", ""),
                   False: "no", None: "timeout"}[rj["found"]]
                + f" ({rj.get('seconds', 0)}s)")
+    g = r.get("graft")
+    g_text = ("" if not g else f", TAS-guided search {g['best']}"
+              + ("" if g["best"] is None else f" (two rooms {s + u - g['best']:+d} frames saved)"))
     line = (f"{room} K={a.k} W={a.width}: leaves on {n_new} (TAS {n_tas}, -{s}); {nxt}: TAS inputs "
-            + (f"leave on {m}" if m else "fail") + rj_text + f", beam {frames}, limit {limit}"
+            + (f"leave on {m}" if m else "fail") + rj_text + g_text + f", beam {frames}, limit {limit}"
             + (" -> CANDIDATE, chapter: " + "; ".join(f"{k}: {v}" for k, v in r["chapter"].items())
                if r["beats"] else " -> no"))
     return r, line
@@ -273,6 +327,8 @@ def main():
     c.add_argument("--timeout", type=int, default=10800, help="seconds for the window query")
     c.add_argument("--rejoin", type=int, default=16, help="free frames for the rejoin query (0: skip it)")
     c.add_argument("--rejoin-timeout", type=int, default=14400, help="seconds for the rejoin query")
+    c.add_argument("--graft", type=int, default=0,
+                   help="beam width for the TAS-guided search of the next room (0: skip it)")
     c.add_argument("--ending", help="use this route through ROOM as the ending instead of finding window K again")
     c.add_argument("--out", required=True)
     a = ap.parse_args()
