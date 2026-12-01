@@ -1,7 +1,67 @@
 {
- "sweep": {"rooms": "all", "beam": 100000, "from_tas": true},
- "candidates": [],
- "rejoin": [16],
+ "sweep": {
+  "rooms": []
+ },
+ "candidates": [
+  {
+   "room": "lvl_2",
+   "k": 0,
+   "width": 0,
+   "ending": "hpc/record_hunt_endings/lvl_2_taspolish.tas"
+  },
+  {
+   "room": "lvl_3",
+   "k": 0,
+   "width": 0,
+   "ending": "hpc/record_hunt_endings/lvl_3_taspolish.tas"
+  },
+  {
+   "room": "lvl_3b",
+   "k": 0,
+   "width": 0,
+   "ending": "hpc/record_hunt_endings/lvl_3b_taspolish.tas"
+  },
+  {
+   "room": "lvl_4",
+   "k": 0,
+   "width": 0,
+   "ending": "hpc/record_hunt_endings/lvl_4_taspolish.tas"
+  },
+  {
+   "room": "lvl_5",
+   "k": 0,
+   "width": 0,
+   "ending": "hpc/record_hunt_endings/lvl_5_taspolish.tas"
+  },
+  {
+   "room": "lvl_6a",
+   "k": 0,
+   "width": 0,
+   "ending": "hpc/record_hunt_endings/lvl_6a_taspolish.tas"
+  },
+  {
+   "room": "lvl_8",
+   "k": 0,
+   "width": 0,
+   "ending": "hpc/record_hunt_endings/lvl_8_taspolish.tas"
+  },
+  {
+   "room": "lvl_9b",
+   "k": 0,
+   "width": 0,
+   "ending": "hpc/record_hunt_endings/lvl_9b_taspolish.tas"
+  },
+  {
+   "room": "lvl_12",
+   "k": 0,
+   "width": 0,
+   "ending": "hpc/record_hunt_endings/lvl_12_taspolish.tas"
+  }
+ ],
+ "rejoin": [
+  16,
+  20
+ ],
  "rejoin_timeout": 14400,
  "beam": 0,
  "timeout": 10800
