@@ -1,0 +1,42 @@
+{
+ "mode": "candidate",
+ "room": "lvl_6a",
+ "k": 143,
+ "width": 16,
+ "next": "lvl_6b",
+ "beam": 0,
+ "tas_exit": 161,
+ "new_exit": 158,
+ "saved": 3,
+ "next_tas_frames": 110,
+ "limit": 112,
+ "tas_inputs_next": null,
+ "entry": {
+  "x": 4,
+  "y": 213
+ },
+ "exit_speed": [
+  151.33,
+  15.0
+ ],
+ "rejoin": {
+  "M": 14,
+  "width": 16,
+  "found": false,
+  "seconds": 3454,
+  "ignored": [
+   "onGround",
+   "wallSlideTimer",
+   "stamina",
+   "jumpGraceTimer",
+   "dashCooldown",
+   "dashRefillCooldown",
+   "maxFall",
+   "autoJump",
+   "moveX"
+  ]
+ },
+ "beam_next": null,
+ "beats": false,
+ "chapter": {}
+}

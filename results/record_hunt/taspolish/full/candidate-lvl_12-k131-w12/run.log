@@ -1,0 +1,5 @@
+$ python3 tools/windows.py /home/runner/work/celeste-sat/celeste-sat/rooms/vanilla/1a_lvl_12.txt /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/lvl_12/route.tas --width 12 --from 131 --to 131 --jobs 1 --timeout 10800 --out /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_12_k131_w12/win --start /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/entry_lvl_12.h
+route leaves 1a_lvl_12 on frame 147; 1 windows of 12 free frames (K = 131..131), 1 at a time
+  frames 132..144 in 12: YES (955s): leaves on frame 143 instead of 147 [different exit state] -> /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_12_k131_w12/win/win_131_better.tas
+0 windows proven, 0 timed out, 1 faster routes (results in /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_12_k131_w12/win/windows.json)
+

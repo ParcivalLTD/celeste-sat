@@ -436,6 +436,54 @@ That leaves four ways to a faster chapter, none of them ruled out:
   W = 16 only.
 - **A different route altogether.**
 
+### The beam restarted from the TAS's own states (2026-12-01)
+
+From scratch the beam is far behind the TAS. Restarted from the TAS's
+own states, it is not: `hpc/record_hunt.py sweep --from-tas` (run 46610358066,
+`results/record_hunt/taspolish/`) has `tools/solve.py --tas --polish` restart
+the beam (width 100,000) after frame K of the community TAS for K = n - 15,
+n - 25, ... down to 5, so every tail of 15 frames or more of every room is
+searched again from the TAS's exact state, for a way out on any frame and
+in any state. That reaches well past the 16-frame windows. It matches the TAS in
+10 rooms and leaves 9 sooner:
+
+| room | TAS | polished | | room | TAS | polished |
+|---|---|---|---|---|---|---|
+| `lvl_1` | 92 | 92 | | `lvl_7` | 103 | 103 |
+| `lvl_2` | 118 | **114** | | `lvl_8` | 107 | **106** |
+| `lvl_3` | 107 | **105** | | `lvl_8b` | 99 | 99 |
+| `lvl_4` | 91 | **89** | | `lvl_9` | 97 | 97 |
+| `lvl_3b` | 98 | **96** | | `lvl_9b` | 73 | **69** |
+| `lvl_5` | 139 | **132** | | `lvl_10a` | 204 | 204 |
+| `lvl_6` | 117 | 117 | | `lvl_11` | 161 | 161 |
+| `lvl_6a` | 161 | **151** | | `lvl_12` | 147 | **140** |
+| `lvl_6b` | 110 | 110 | | `lvl_12a` | 141 | 141 |
+| `lvl_6c` | 110 | 110 | | | | |
+
+All 9 are faster *exits* in a different state, like the endings above.
+Each was run as a given ending (`hpc/record_hunt_endings/*_taspolish.tas`,
+run 46623291055, `results/record_hunt/taspolish_next/`). From where it leaves, the next room's
+TAS inputs fail every time, and the rejoin query says:
+
+| faster exit | leaves on (TAS) | saves | next room | W = 16 | W = 20 |
+|---|---|---|---|---|---|
+| `lvl_2` | 114 (118) | 4 | `lvl_3` | no by frame 13 (5 min) | no by frame 17 (13 min) |
+| `lvl_3` | 105 (107) | 2 | `lvl_4` | no by frame 15 (12 min) | no by frame 19 (20 min) |
+| `lvl_4` | 89 (91) | 2 | `lvl_3b` | no by frame 15 (10 min) | no by frame 19 (19 min) |
+| `lvl_3b` | 96 (98) | 2 | `lvl_5` | no by frame 15 (13 min) | no by frame 19 (36 min) |
+| `lvl_5` | 132 (139) | 7 | `lvl_6` | no by frame 10 (13 min) | no by frame 14 (84 min) |
+| `lvl_6a` | 151 (161) | 10 | `lvl_6b` | no by frame 7 (88 min) | no by frame 11 (3.3 h) |
+| `lvl_8` | 106 (107) | 1 | `lvl_8b` | no by frame 16 (61 min) | no by frame 20 (2.3 h) |
+| `lvl_9b` | 69 (73) | 4 | `lvl_10a` | no by frame 13 (23 min) | no by frame 17 (2.1 h) |
+| `lvl_12` | 140 (147) | 7 | `lvl_12a` | no by frame 10 (2.0 h) | timeout (4 h) |
+
+17 of 18 queries are no and 1 timed out. With the record hunt's 24, that makes
+42 queries on 25 faster exits: 39 no, 3 timeouts, no rejoin. The bigger
+savings leave less room to rejoin (M = W - s + 1, so `lvl_6a`'s 10 frames
+allow M = 7 at W = 16). A 10-frame saving also gives the next room 9 frames
+of slack, so these exits are where a re-route of the next room has the
+most to work with.
+
 ## Chapter 2: the Badeline chase
 
 The chase (rooms 3 to 12 of 2A) is in the model: dream blocks, Badeline

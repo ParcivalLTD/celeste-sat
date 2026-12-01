@@ -1,0 +1,171 @@
+$ python3 tools/solve.py /home/runner/work/celeste-sat/celeste-sat/rooms/vanilla/1a_lvl_12a.txt --beam-width 100000 --polish --no-sat --out /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_12a --start /home/runner/work/celeste-sat/celeste-sat/build/chain_tas/entry_lvl_12a.h
+beam: exit on frame 266 -> /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_12a/beam.tas (333.0s)
+upper bound: 266 frames (beam search)
+polish: beam restarted after frame 251: 266 frames (0s)
+polish: beam restarted after frame 241: 266 frames (1s)
+polish: beam restarted after frame 231: 264 frames (3s)
+polish: beam restarted after frame 249: 264 frames (0s)
+polish: beam restarted after frame 239: 264 frames (2s)
+polish: beam restarted after frame 229: 264 frames (3s)
+polish: beam restarted after frame 219: 264 frames (4s)
+polish: beam restarted after frame 209: 264 frames (10s)
+polish: beam restarted after frame 199: 266 frames (32s)
+polish: beam restarted after frame 189: 266 frames (51s)
+polish: beam restarted after frame 179: 265 frames (79s)
+polish: beam restarted after frame 169: 264 frames (92s)
+polish: beam restarted after frame 159: 266 frames (113s)
+polish: beam restarted after frame 149: 272 frames (142s)
+polish: beam restarted after frame 139: 269 frames (155s)
+polish: beam restarted after frame 129: 268 frames (169s)
+polish: beam restarted after frame 119: 272 frames (194s)
+polish: beam restarted after frame 109: 260 frames (188s)
+polish: beam restarted after frame 245: 260 frames (0s)
+polish: beam restarted after frame 235: 260 frames (1s)
+polish: beam restarted after frame 225: 260 frames (2s)
+polish: beam restarted after frame 215: 262 frames (3s)
+polish: beam restarted after frame 205: 262 frames (11s)
+polish: beam restarted after frame 195: 260 frames (31s)
+polish: beam restarted after frame 185: 262 frames (52s)
+polish: beam restarted after frame 175: 264 frames (84s)
+polish: beam restarted after frame 165: 252 frames (79s)
+polish: beam restarted after frame 237: 252 frames (0s)
+polish: beam restarted after frame 227: 254 frames (2s)
+polish: beam restarted after frame 217: 252 frames (2s)
+polish: beam restarted after frame 207: 252 frames (3s)
+polish: beam restarted after frame 197: 252 frames (3s)
+polish: beam restarted after frame 187: 252 frames (30s)
+polish: beam restarted after frame 177: 252 frames (56s)
+polish: beam restarted after frame 167: 255 frames (81s)
+polish: beam restarted after frame 157: 254 frames (96s)
+polish: beam restarted after frame 147: 254 frames (114s)
+polish: beam restarted after frame 137: 263 frames (148s)
+polish: beam restarted after frame 127: 260 frames (158s)
+polish: beam restarted after frame 117: 264 frames (183s)
+polish: beam restarted after frame 107: 270 frames (208s)
+polish: beam restarted after frame 97: 251 frames (190s)
+polish: beam restarted after frame 236: 251 frames (0s)
+polish: beam restarted after frame 226: 251 frames (1s)
+polish: beam restarted after frame 216: 250 frames (3s)
+polish: beam restarted after frame 235: 250 frames (0s)
+polish: beam restarted after frame 225: 250 frames (2s)
+polish: beam restarted after frame 215: 250 frames (3s)
+polish: beam restarted after frame 205: 250 frames (4s)
+polish: beam restarted after frame 195: 250 frames (4s)
+polish: beam restarted after frame 185: 250 frames (29s)
+polish: beam restarted after frame 175: 251 frames (57s)
+polish: beam restarted after frame 165: 251 frames (73s)
+polish: beam restarted after frame 155: 251 frames (94s)
+polish: beam restarted after frame 145: 252 frames (109s)
+polish: beam restarted after frame 135: 252 frames (124s)
+polish: beam restarted after frame 125: 268 frames (175s)
+polish: beam restarted after frame 115: 273 frames (200s)
+polish: beam restarted after frame 105: 265 frames (201s)
+polish: beam restarted after frame 95: 267 frames (219s)
+polish: beam restarted after frame 85: 235 frames (184s)
+polish: beam restarted after frame 220: 235 frames (0s)
+polish: beam restarted after frame 210: 235 frames (1s)
+polish: beam restarted after frame 200: 235 frames (3s)
+polish: beam restarted after frame 190: 235 frames (3s)
+polish: beam restarted after frame 180: 235 frames (3s)
+polish: beam restarted after frame 170: 235 frames (34s)
+polish: beam restarted after frame 160: 235 frames (53s)
+polish: beam restarted after frame 150: 236 frames (80s)
+polish: beam restarted after frame 140: 234 frames (92s)
+polish: beam restarted after frame 219: 234 frames (0s)
+polish: beam restarted after frame 209: 234 frames (1s)
+polish: beam restarted after frame 199: 232 frames (3s)
+polish: beam restarted after frame 217: 232 frames (0s)
+polish: beam restarted after frame 207: 232 frames (2s)
+polish: beam restarted after frame 197: 232 frames (3s)
+polish: beam restarted after frame 187: 232 frames (3s)
+polish: beam restarted after frame 177: 232 frames (8s)
+polish: beam restarted after frame 167: 234 frames (31s)
+polish: beam restarted after frame 157: 237 frames (60s)
+polish: beam restarted after frame 147: 235 frames (82s)
+polish: beam restarted after frame 137: 235 frames (100s)
+polish: beam restarted after frame 127: 240 frames (127s)
+polish: beam restarted after frame 117: 236 frames (138s)
+polish: beam restarted after frame 107: 234 frames (151s)
+polish: beam restarted after frame 97: 237 frames (168s)
+polish: beam restarted after frame 87: 235 frames (177s)
+polish: beam restarted after frame 77: 241 frames (204s)
+polish: beam restarted after frame 67: 234 frames (201s)
+polish: beam restarted after frame 57: 235 frames (213s)
+polish: beam restarted after frame 47: 247 frames (242s)
+polish: beam restarted after frame 37: 240 frames (246s)
+polish: beam restarted after frame 27: 705 frames (1005s)
+polish: beam restarted after frame 17: 234 frames (256s)
+polish: beam restarted after frame 7: 291 frames (374s)
+
+no SAT run
+route: /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/sweep_lvl_12a/best.tas
+# room 1a_lvl_12a: exits on frame 232
+# no SAT run
+   9
+   4,X
+   1,L,U
+   1,L,J,G
+   7
+   2,L
+   2,R
+   3
+   1,R
+   1
+   3,L
+   3
+   1,D
+   1,L,D
+   2
+   2,L,D
+   1
+   4,L
+   3
+   2,L
+   2
+   3,L
+   1
+   4,L
+   1
+   1,L
+   1
+   3,L
+   2
+   1,J,G
+   1,L,J
+   1,R
+   1,L,J,G
+   1
+   9,J,G
+   1,R,J
+   2
+   4,L,J,G
+   1,R,J
+   9,J
+   2,L
+   1
+   4,L,J
+   1,J,G
+   7
+   6,G
+  26,U,G
+   1,J
+   1,L
+   1,R
+   4,L,J,G
+   1,R,J
+   2,J
+   1
+   1,L,J
+  10,J
+   5,R,J
+   4,X
+  13,R,U
+   8,J
+   6
+   2,J
+   1,R,J
+   4,X
+  11,L,U
+   7,J
+
+

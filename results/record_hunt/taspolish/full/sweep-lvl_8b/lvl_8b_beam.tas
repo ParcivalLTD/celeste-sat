@@ -1,0 +1,28 @@
+# room 1a_lvl_8b: exits on frame 126
+# no SAT run
+  12,R
+   8
+   1,L
+   1
+   4,R
+   1
+  10,R
+  15,X
+   1,R
+   1
+   4,X
+   1,L,D
+   2,R
+   1,J
+   3,R
+   3,R,J
+   1,R
+   9,R,J
+   3,J
+   4,R
+   1
+   1,L,J
+   5,J
+   4,X
+  12,U
+  18,J
