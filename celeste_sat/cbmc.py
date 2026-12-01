@@ -8,6 +8,7 @@ within the model) or gives a counterexample: the inputs of a route that does
 it, read here from the trace of the harness's `inputs[]` array.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -19,8 +20,12 @@ _INPUT = re.compile(r"inputs\[(\d+)l?\]\.(mx|my|jump|dash|grab|cdash)")
 
 
 def command(*args):
-    """cbmc with these arguments (on Windows CBMC needs --gcc to use gcc as its preprocessor)"""
-    return ["cbmc"] + (["--gcc"] if sys.platform == "win32" else []) + list(args) + ["--trace", "--json-ui"]
+    """cbmc with these arguments (on Windows CBMC needs --gcc to use gcc as its preprocessor).
+    CBMC_SAT_SOLVER=cadical (or kissat, any DIMACS solver on PATH) has CBMC hand the formula
+    to that solver instead of its built-in MiniSat."""
+    solver = os.environ.get("CBMC_SAT_SOLVER")
+    return (["cbmc"] + (["--gcc"] if sys.platform == "win32" else []) + list(args)
+            + (["--external-sat-solver", solver] if solver else []) + ["--trace", "--json-ui"])
 
 
 def read_answer(text, n=None, where="CBMC output"):
