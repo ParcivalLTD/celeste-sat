@@ -239,7 +239,9 @@ fail (`experiments/next_room.py`):
 
 Each could still pay off if the next room can be re-routed from the new
 entry to make the frames back. That is the seam problem ([ROADMAP.md](../ROADMAP.md), step 6),
-not a result yet. `tools/windows.py` now marks each YES as "same exit state"
+not a result yet (2026-11-30: none of them gets back onto the TAS early in the
+next room, see [the record hunt](#looking-for-a-faster-tas-the-record-hunt-2026-11-30)).
+`tools/windows.py` now marks each YES as "same exit state"
 or "different exit state".
 
 **The `lvl_6a` lead in 118 frames does not work in the game (2026-10-13).**
@@ -345,6 +347,94 @@ can be done a frame faster and reach the same state, and no room change can
 be made sooner, bar 4 windows that timed out (W = 12: 1; W = 16: 3); the
 exceptions are the 4 + 11 faster endings, which leave their room in a
 different state.
+
+## Looking for a faster TAS: the record hunt (2026-11-30)
+
+The window and transition proofs above say that no stretch of the TAS can be
+done faster *and reach the same state*. The faster endings are the gap: each
+leaves its room 2-5 frames early in a different state, and with every one
+the next room's TAS inputs fail. An ending that saves s frames pays off only
+if the next room, entered from where it leaves, can be finished within the
+TAS's frames there + s - 1. `hpc/record_hunt.py` checks that on GitHub
+Actions (`.github/workflows/record-hunt.yml`, config in
+`hpc/record_hunt.json`; results in `results/record_hunt/`).
+
+**The beam search is too weak to answer it.** Run on every room from the
+TAS's own entry (`tools/solve.py --polish --no-sat`, beam width 100,000; run
+46441672177, `results/record_hunt/full/`), it is behind the TAS in 17 rooms:
+
+| room | TAS | beam | | room | TAS | beam |
+|---|---|---|---|---|---|---|
+| `lvl_1` | 92 | 100 | | `lvl_7` | 103 | 117 |
+| `lvl_2` | 118 | 124 | | `lvl_8` | 107 | 121 |
+| `lvl_3` | 107 | 128 | | `lvl_8b` | 99 | 126 |
+| `lvl_4` | 91 | 99 | | `lvl_9` | 97 | none |
+| `lvl_3b` | 98 | 102 | | `lvl_9b` | 73 | **71** |
+| `lvl_5` | 139 | 146 | | `lvl_10a` | 204 | 220 |
+| `lvl_6` | 117 | 141 | | `lvl_11` | 161 | 174 |
+| `lvl_6a` | 161 | 165 | | `lvl_12` | 147 | 166 |
+| `lvl_6b` | 110 | 159 | | `lvl_12a` | 141 | 232 |
+| `lvl_6c` | 110 | 134 | | | | |
+
+The one room it wins, `lvl_9b` in 71 frames, is another faster ending: it
+leaves in a different state, and `lvl_10a`'s TAS inputs fail from there.
+From the faster endings' own entries the beam (width 150,000) finished the
+next room 8-11 frames over the limit, or not at all; the two `lvl_12` runs
+hit the 5 h 50 min job limit. Since it is far behind the TAS even from the
+TAS's own entries, those negatives say nothing.
+
+**The rejoin query does.** From the entry a faster ending leaves her at, can
+she be in the TAS's exact state M frames into the next room within
+M + s - 1 frames? That is one CBMC query on `harness/window.c` (START = the
+new entry, TARGET = the TAS's state after M frames, W = M + s - 1 free
+frames, the comparison leaving out the fields `sim/live.c` finds dead there,
+as in the window proofs). A yes would be a faster chapter: the rest of the
+TAS plays unchanged (the script then splices it into the community TAS and
+replays the whole chapter). A no rules out rejoining the TAS by frame M,
+and so by any earlier frame. None of this is covered by the transition
+proofs, which free only the last 10 frames of the first room, while the
+faster endings change frames from K + 1 on. Runs 46461503567,
+46512172981 and 46526380507 (`results/record_hunt/{rejoin,9b,rest}/`); each
+ending is found again with `tools/windows.py` first, and the room entry is
+`celeste_sat/transition.py`'s:
+
+| faster ending | leaves on (TAS) | saves | next room | W = 16 | W = 20 |
+|---|---|---|---|---|---|
+| `lvl_3b` K = 80, W = 16 | 96 (98) | 2 | `lvl_5` | no by frame 15 (11 min) | no by frame 19 (26 min) |
+| `lvl_3b` K = 84, W = 12 | 96 (98) | 2 | `lvl_5` | no by frame 15 (13 min) | no by frame 19 (26 min) |
+| `lvl_6a` K = 139, W = 16 | 159 (161) | 2 | `lvl_6b` | no by frame 15 (2 min) | |
+| `lvl_6a` K = 140, W = 16 | 156 (161) | 5 | `lvl_6b` | no by frame 12 (93 min) | no by frame 16 (2.6 h) |
+| `lvl_6a` K = 141, W = 16 | 157 (161) | 4 | `lvl_6b` | no by frame 13 (39 min) | no by frame 17 (80 min) |
+| `lvl_6a` K = 142, W = 16 | 158 (161) | 3 | `lvl_6b` | no by frame 14 (58 min) | |
+| `lvl_6a` K = 143, W = 16 | 158 (161) | 3 | `lvl_6b` | no by frame 14 (58 min) | |
+| `lvl_9b` K = 53, W = 16 | 69 (73) | 4 | `lvl_10a` | no by frame 13 (14 min) | timeout (4 h) |
+| `lvl_9b`, the beam's route | 71 (73) | 2 | `lvl_10a` | no by frame 15 (43 min) | no by frame 19 (1.7 h) |
+| `lvl_12` K = 126, W = 16 | 142 (147) | 5 | `lvl_12a` | no by frame 12 (80 min) | timeout (4 h) |
+| `lvl_12` K = 127, W = 16 | 143 (147) | 4 | `lvl_12a` | no by frame 13 (75 min) | |
+| `lvl_12` K = 128, W = 16 | 144 (147) | 3 | `lvl_12a` | no by frame 14 (100 min) | |
+| `lvl_12` K = 129, W = 16 | 145 (147) | 2 | `lvl_12a` | no by frame 15 (72 min) | |
+| `lvl_12` K = 131, W = 12 | 143 (147) | 4 | `lvl_12a` | no by frame 13 (53 min) | no by frame 17 (3.3 h) |
+| `lvl_12` K = 132, W = 12 | 144 (147) | 3 | `lvl_12a` | no by frame 14 (59 min) | |
+| `lvl_12` K = 133, W = 12 | 144 (147) | 3 | `lvl_12a` | no by frame 14 (70 min) | |
+
+**No rejoin exists.** All 15 faster endings the window proofs found
+(W = 16: 11, W = 12: 4), and the beam's `lvl_9b`, were checked. In 24
+queries there were 22 no, 2 timeouts and no yes. With 16 free frames none of the
+16 can be back on the TAS in the next room in time. With 20 free frames, 6 of
+the 8 asked are also no, and 2 timed out after 4 hours: `lvl_12` K = 126
+into `lvl_12a` by frame 16, and `lvl_9b` K = 53 into `lvl_10a` by frame
+17. So none of these endings beats the TAS by getting back onto its route
+in the first 12-19 frames of the next room.
+
+That leaves four ways to a faster chapter, none of them ruled out:
+
+- **A later rejoin.** The next room could be routed anew so that it meets
+  the TAS later, or never. That needs a room search as good as the TAS's
+  routing, and the beam is 4-91 frames behind.
+- **The 2 timeouts.**
+- **Stretches longer than 16 frames.** The windows are proven up to
+  W = 16 only.
+- **A different route altogether.**
 
 ## Chapter 2: the Badeline chase
 

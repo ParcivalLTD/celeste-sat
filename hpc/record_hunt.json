@@ -1,12 +1,20 @@
 {
- "sweep": {"rooms": []},
+ "sweep": {"rooms": "all", "beam": 100000},
  "candidates": [
+  {"room": "lvl_3b", "k": 80, "width": 16},
+  {"room": "lvl_3b", "k": 84, "width": 12},
   {"room": "lvl_6a", "k": 139, "width": 16},
+  {"room": "lvl_6a", "k": 140, "width": 16},
+  {"room": "lvl_6a", "k": 141, "width": 16},
   {"room": "lvl_6a", "k": 142, "width": 16},
   {"room": "lvl_6a", "k": 143, "width": 16},
+  {"room": "lvl_9b", "k": 53, "width": 16},
+  {"room": "lvl_9b", "k": 0, "width": 0, "ending": "hpc/record_hunt_endings/lvl_9b_beam71.tas"},
+  {"room": "lvl_12", "k": 126, "width": 16},
   {"room": "lvl_12", "k": 127, "width": 16},
   {"room": "lvl_12", "k": 128, "width": 16},
   {"room": "lvl_12", "k": 129, "width": 16},
+  {"room": "lvl_12", "k": 131, "width": 12},
   {"room": "lvl_12", "k": 132, "width": 12},
   {"room": "lvl_12", "k": 133, "width": 12}
  ],
