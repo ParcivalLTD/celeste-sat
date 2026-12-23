@@ -526,6 +526,39 @@ allow M = 7 at W = 16). A 10-frame saving also gives the next room 9 frames
 of slack, so these exits are where a re-route of the next room has the
 most to work with.
 
+### Re-routing the next room: a TAS-guided search (2026-12-01)
+
+A faster exit that cannot rejoin the TAS could still pay off if the next
+room is routed anew from where it enters, within the TAS's frames there
+plus s - 1. From that entry, `hpc/record_hunt.py candidate --graft`
+plays the next room's TAS inputs (as they are, without their first d
+frames, or after waiting 1 or 2 frames) for f frames, lets the beam (width
+100,000) finish the room, for f every 5 frames or so (about 25 restarts per
+shift), and polishes the best route found. Every restart starts about as far
+through the room as the TAS would be, where the beam does well from the TAS's
+own states. Run 46679252077 on the 9 faster exits above
+(`results/record_hunt/guided/`):
+
+| faster exit | saves | next room | TAS there | guided search | over the two rooms |
+|---|---|---|---|---|---|
+| `lvl_3b` | 2 | `lvl_5` | 139 | 145 | 4 frames slower |
+| `lvl_3` | 2 | `lvl_4` | 91 | 102 | 9 frames slower |
+| `lvl_8` | 1 | `lvl_8b` | 99 | 110 | 10 frames slower |
+| `lvl_9b` | 4 | `lvl_10a` | 204 | 220 (polish unfinished) | 12 frames slower |
+| `lvl_4` | 2 | `lvl_3b` | 98 | 115 | 15 frames slower |
+| `lvl_6a` | 10 | `lvl_6b` | 110 | 141 | 21 frames slower |
+| `lvl_2` | 4 | `lvl_3` | 107 | 138 | 27 frames slower |
+| `lvl_5` | 7 | `lvl_6` | 117 | 160 | 36 frames slower |
+| `lvl_12` | 7 | `lvl_12a` | 141 | 232 (4 of 7 shifts) | 84 frames slower |
+
+The `lvl_9b` and `lvl_12` jobs hit the 5 h 50 min limit. Their best is
+from the shifts that finished (all 6 for `lvl_9b`, 4 of 7 for `lvl_12`).
+None comes within the limit. From a changed entry the TAS's inputs stop
+helping within a few frames, and the beam is left to route most of the room
+itself, which it does 6 to 91 frames slower than the TAS. So the
+seams stay open only to a much stronger room search than this one, or to
+human routing.
+
 ## Chapter 2: the Badeline chase
 
 The chase (rooms 3 to 12 of 2A) is in the model: dream blocks, Badeline

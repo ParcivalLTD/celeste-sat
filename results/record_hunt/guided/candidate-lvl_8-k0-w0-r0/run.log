@@ -1,0 +1,50 @@
+graft lvl_8b: TAS inputs shifted by -2: best 118
+graft lvl_8b: TAS inputs shifted by -1: best 112
+graft lvl_8b: TAS inputs shifted by 0: best 111
+graft lvl_8b: TAS inputs shifted by 1: best 110
+graft lvl_8b: TAS inputs shifted by 2: best 110
+$ python3 tools/solve.py /home/runner/work/celeste-sat/celeste-sat/rooms/vanilla/1a_lvl_8b.txt --beam-width 100000 --polish --no-sat --out /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_8_k0_w0/graft_polish --start /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_8_k0_w0/entry_lvl_8b.h --tas /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_8_k0_w0/graft/graft_best.tas
+upper bound: 110 frames (/home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_8_k0_w0/graft/graft_best.tas)
+polish: beam restarted after frame 95: 110 frames (0s)
+polish: beam restarted after frame 85: 110 frames (0s)
+polish: beam restarted after frame 75: 110 frames (1s)
+polish: beam restarted after frame 65: 110 frames (9s)
+polish: beam restarted after frame 55: 110 frames (22s)
+polish: beam restarted after frame 45: 110 frames (34s)
+polish: beam restarted after frame 35: 110 frames (45s)
+polish: beam restarted after frame 25: 110 frames (50s)
+polish: beam restarted after frame 15: 110 frames (63s)
+polish: beam restarted after frame 5: 110 frames (67s)
+
+no SAT run
+route: /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_8_k0_w0/graft_polish/best.tas
+# room 1a_lvl_8b: exits on frame 110
+# no SAT run
+   4,R,X
+  10,R,D
+   1,J
+   4,X
+  18,R,D
+   3,R,J
+   4,X
+   1,L,D
+   3,R
+   1,J
+   1,R
+   1
+   1,J
+   1,R,J
+   1,R
+   9,R,J
+   1
+   1,R
+   1
+   2,R
+   1
+   1,R
+   6,L,J,G
+   4,X
+  12,U
+  18,J
+
+

@@ -1,0 +1,58 @@
+graft lvl_5: TAS inputs shifted by -2: best 146
+graft lvl_5: TAS inputs shifted by -1: best 152
+graft lvl_5: TAS inputs shifted by 0: best 148
+graft lvl_5: TAS inputs shifted by 1: best 150
+graft lvl_5: TAS inputs shifted by 2: best 149
+$ python3 tools/solve.py /home/runner/work/celeste-sat/celeste-sat/rooms/vanilla/1a_lvl_5.txt --beam-width 100000 --polish --no-sat --out /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_3b_k0_w0/graft_polish --start /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_3b_k0_w0/entry_lvl_5.h --tas /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_3b_k0_w0/graft/graft_best.tas
+upper bound: 146 frames (/home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_3b_k0_w0/graft/graft_best.tas)
+polish: beam restarted after frame 131: 146 frames (0s)
+polish: beam restarted after frame 121: 146 frames (1s)
+polish: beam restarted after frame 111: 145 frames (2s)
+polish: beam restarted after frame 130: 145 frames (0s)
+polish: beam restarted after frame 120: 145 frames (1s)
+polish: beam restarted after frame 110: 145 frames (2s)
+polish: beam restarted after frame 100: 145 frames (7s)
+polish: beam restarted after frame 90: 146 frames (24s)
+polish: beam restarted after frame 80: 146 frames (33s)
+polish: beam restarted after frame 70: 146 frames (41s)
+polish: beam restarted after frame 60: 146 frames (49s)
+polish: beam restarted after frame 50: 146 frames (61s)
+polish: beam restarted after frame 40: 151 frames (75s)
+polish: beam restarted after frame 30: 153 frames (87s)
+polish: beam restarted after frame 20: 154 frames (88s)
+polish: beam restarted after frame 10: 152 frames (95s)
+
+no SAT run
+route: /home/runner/work/celeste-sat/celeste-sat/build/record_hunt/lvl_3b_k0_w0/graft_polish/best.tas
+# room 1a_lvl_5: exits on frame 145
+# no SAT run
+   5
+   5,R
+   1
+   4,L,X
+  18,R
+   6,R,J
+   2,R
+   9
+   2,R
+   4,L,X
+   4,L,D
+   2,R
+   1,J
+   1,R,J
+   1,R
+  14,R,J,G
+   1,R,K,G
+   2,J,G
+   8,R,J
+   5,R
+   1,J
+   1
+   4,L,X
+   7,R
+   8
+   4,X
+  10,U
+  15,J
+
+
